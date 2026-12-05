@@ -79,7 +79,7 @@ Open **http://localhost:8000** in your browser.
 Ce dépôt suit l'architecture **Git Submodule** définie dans [git_contexte.md](git_contexte.md) :
 
 * **Source de vérité unique (`main`)** : ce dépôt public héberge le code de simulation (`solvers/`, `core/`, `index.html`, `run_sim.py`), les études publiques (`cases/`) et les visualiseurs archivés (`archives/`).
-* **Intégration dans le dépôt Rover de l'association** : monté en tant que submodule sous `simulation/`.
+* **Intégration dans le dépôt Rover de l'association (`RayaneAmdg/XRC_Viper`)** : monté en tant que submodule sous `mechanics/sim-hub/`.
 * **Confidentialité (dépôt public)** : `.gitignore` bloque automatiquement `.venv/`, `.env*`, `private/`, `local_cases/`, `gemini_example/` et les fichiers CAO/URDF propriétaires (`*.step`, `*.f3d`, `*.urdf`, etc.). Les configurations privées restent dans le dépôt parent du Rover.
 
 ### 1. Premier push vers GitHub & activation GitHub Pages
@@ -93,29 +93,29 @@ git push -u origin main
 
 Le workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) (et `.nojekyll`) déploie automatiquement le site statique sur **GitHub Pages** dès qu'on active **Settings -> Pages -> Source: GitHub Actions** (ou **Deploy from a branch: `main`**).
 
-### 2. Intégrer comme submodule dans le dépôt Rover de l'asso
+### 2. Intégrer comme submodule dans le dépôt Rover de l'asso (`RayaneAmdg/XRC_Viper`)
 
 ```bash
 # Dans le dépôt parent du Rover :
-git submodule add https://github.com/simontdd/viper-sim-hub.git simulation
-git commit -m "feat: add rover simulation as git submodule"
+git submodule add https://github.com/simontdd/viper-sim-hub.git mechanics/sim-hub
+git commit -m "feat: add mechanical simulation hub as git submodule"
 git push
 ```
 
 ### 3. Workflow quotidien (toujours commiter le submodule en premier)
 
 ```bash
-# 1. Dans simulation/ (toujours sur main, jamais detached HEAD)
-cd simulation
+# 1. Dans mechanics/sim-hub/ (toujours sur main, jamais detached HEAD)
+cd mechanics/sim-hub
 git checkout main && git pull origin main
 # ... modifications + python run_sim.py --all ...
 git add . && git commit -m "feat: ..." && git push origin main
 
 # 2. Mettre à jour le pointeur dans le dépôt parent du Rover
-cd ..
-git add simulation
-git commit -m "chore: update simulation submodule pointer"
+cd ../..
+git add mechanics/sim-hub
+git commit -m "chore: update mechanics/sim-hub submodule pointer"
 git push
 ```
 
-*(Pour les autres membres de l'équipe : `git clone --recursive <REPO_ROVER>` ou `git submodule update --init --recursive`.)*
+*(Pour les autres membres de l'équipe : `git clone --recursive https://github.com/RayaneAmdg/XRC_Viper.git` ou `git submodule update --init --recursive`.)*

@@ -7,15 +7,15 @@ Ce fichier définit l'architecture Git et les règles de développement pour la 
 ## 1. Configuration des Dépôts (À compléter)
 
 * **Dépôt Parent (Projet Rover de l'asso) :**
-  * URL : `https://github.com/<ORG_ASSO>/<REPO_ROVER>.git`
+  * URL : `https://github.com/RayaneAmdg/XRC_Viper.git`
   * Branche principale : `main`
-  * Visibilité : `[Public / Privé]`
+  * Visibilité : `Privé`
 * **Dépôt Enfant / Submodule (Simulation perso) :**
   * URL : `https://github.com/simontdd/viper-sim-hub.git`
   * Branche principale : `main`
   * Visibilité : `Public`
   * GitHub Pages : `https://simontdd.github.io/viper-sim-hub/`
-* **Chemin du submodule dans le dépôt Rover :** `simulation/` *(à adapter si différent)*
+* **Chemin du submodule dans le dépôt Rover :** `mechanics/sim-hub/`
 
 ---
 
@@ -32,8 +32,8 @@ Ce fichier définit l'architecture Git et les règles de développement pour la 
 ### A. Initialisation (À faire une seule fois dans le repo Rover)
 Depuis la racine du dépôt Rover (sur une branche dédiée) :
 ```bash
-git submodule add https://github.com/simontdd/viper-sim-hub.git simulation
-git commit -m "feat: add rover simulation as git submodule"
+git submodule add https://github.com/simontdd/viper-sim-hub.git mechanics/sim-hub
+git commit -m "feat: add mechanical simulation hub as git submodule"
 git push
 ```
 
@@ -41,7 +41,7 @@ git push
 
 1. **Se placer dans le submodule et s'assurer d'être sur `main` :**
    ```bash
-   cd simulation
+   cd mechanics/sim-hub
    git checkout main
    git pull origin main
    ```
@@ -53,18 +53,18 @@ git push
    ```
 3. **Mettre à jour le pointeur dans le repo du Rover :**
    ```bash
-   cd ..
-   git add simulation
-   git commit -m "chore: update simulation submodule pointer"
+   cd ../..
+   git add mechanics/sim-hub
+   git commit -m "chore: update mechanics/sim-hub submodule pointer"
    git push
    ```
 
 ### C. Récupérer les dernières mises à jour du submodule (sans éditer localement)
 Si des modifications ont été poussées directement sur le repo perso depuis un autre endroit :
 ```bash
-git submodule update --remote simulation
-git add simulation
-git commit -m "chore: bump simulation to latest main"
+git submodule update --remote mechanics/sim-hub
+git add mechanics/sim-hub
+git commit -m "chore: bump mechanics/sim-hub to latest main"
 git push
 ```
 
@@ -74,9 +74,9 @@ git push
 
 * **Premier clonage du projet Rover :**
   ```bash
-  git clone --recursive https://github.com/<ORG_ASSO>/<REPO_ROVER>.git
+  git clone --recursive https://github.com/RayaneAmdg/XRC_Viper.git
   ```
-* **Si le projet Rover est déjà cloné (et que le dossier `simulation/` est vide) :**
+* **Si le projet Rover est déjà cloné (et que le dossier `mechanics/sim-hub/` est vide) :**
   ```bash
   git submodule update --init --recursive
   ```
