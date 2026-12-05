@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIPER Rover — Mass Budget Visualizer (CDR 2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --viper-bg: #07172F;
+      --viper-card: #0E223D;
+      --viper-border: #1E3A5F;
+      --viper-teal: #14B8A6;
+      --viper-emerald: #10B981;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--viper-bg);
+      color: #E2E8F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Subtle dark checkerboard for transparent export preview */
+    .bg-checker-dark {
+      background-color: #061224;
+      background-image:
+        linear-gradient(45deg, #0C1F3A 25%, transparent 25%),
+        linear-gradient(-45deg, #0C1F3A 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0C1F3A 75%),
+        linear-gradient(-45deg, transparent 75%, #0C1F3A 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .bg-solid-viper {
+      background: radial-gradient(circle at 50% 35%, #0E223D 0%, #07172F 70%);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #07172F;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1E3A5F;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #10B981;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- ======================================================================= -->
+  <!-- TOP HEADER BAR                                                          -->
+  <!-- ======================================================================= -->
+  <header class="shrink-0 z-30 bg-[#07172F] border-b border-[#1E3A5F] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+    <div class="flex items-center gap-3">
+      <!-- VIPER Badge -->
+      <div class="w-9 h-9 rounded-xl bg-[#0E223D] border border-[#10B981]/60 flex items-center justify-center shadow-inner">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <path d="M4 5L12 20L20 5H16.2L12 13.2L7.8 5H4Z" fill="#10B981"/>
+          <circle cx="12" cy="6.5" r="1.8" fill="#14B8A6"/>
+        </svg>
+      </div>
+      <div class="flex flex-col leading-tight">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-white">VIPER Rover — Mass Budget Visualizer</h1>
+          <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono-tech font-bold rounded-md bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/40">
+            CDR 2026 · EPFL
+          </span>
+        </div>
+        <span class="text-[11px] font-mono-tech text-slate-400">Slide-ready SVG &amp; PNG HD (3&times;) generator</span>
+      </div>
+    </div>
+
+    <!-- Quick Export Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btn-export-svg" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#0E223D] text-slate-200 border border-[#1E3A5F] hover:border-[#14B8A6] hover:text-[#14B8A6] active:scale-[0.98] transition shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+        Export SVG
+      </button>
+      <button id="btn-export-png" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#10B981] text-[#07172F] hover:bg-[#34D399] active:scale-[0.98] transition shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+        Export PNG HD (3&times;)
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#0E223D] border border-[#10B981] text-white text-xs font-semibold shadow-2xl"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE: LEFT CONTROL SIDEBAR + CENTER SVG VIEWPORT              -->
+  <!-- ======================================================================= -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT CONTROL SIDEBAR -->
+    <aside class="w-full lg:w-[310px] shrink-0 bg-[#0B1B33] border-b lg:border-b-0 lg:border-r border-[#1E3A5F] overflow-y-auto custom-scroll p-3.5 flex flex-col gap-4 z-20">
+
+      <!-- 1. Arms Configuration Selector -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#14B8A6] font-mono-tech">1. Arms Configuration</span>
+        <div class="grid grid-cols-1 gap-1 p-1 rounded-xl bg-[#07172F] border border-[#1E3A5F]">
+          <button id="cfg-carbon" type="button" class="cfg-btn px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center justify-between transition bg-[#10B981] text-[#07172F]">
+            <span>Carbon Tubes</span>
+            <span id="lbl-cfg-carbon" class="font-mono-tech font-bold">6.87 kg</span>
+          </button>
+          <button id="cfg-alu" type="button" class="cfg-btn px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center justify-between transition text-slate-300 hover:bg-[#0E223D] hover:text-white">
+            <span>Alu Profiles</span>
+            <span id="lbl-cfg-alu" class="font-mono-tech font-bold">7.50 kg</span>
+          </button>
+          <button id="cfg-compare" type="button" class="cfg-btn px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center justify-between transition text-slate-300 hover:bg-[#0E223D] hover:text-white">
+            <span>Compare A vs B</span>
+            <span class="font-mono-tech text-[10px] opacity-80">Delta</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Layout Format Selector -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#14B8A6] font-mono-tech">2. Slide Layout Format</span>
+        <div class="grid grid-cols-1 gap-1 p-1 rounded-xl bg-[#07172F] border border-[#1E3A5F]">
+          <button id="lay-sidebar" type="button" class="lay-btn px-3 py-2 rounded-lg text-xs font-semibold text-left transition bg-[#1E3A5F] text-white border border-[#14B8A6]/60">
+            <div>Sidebar Card (Slide 3)</div>
+            <div class="text-[10px] font-normal text-slate-300">Compact vertical card (~420px wide)</div>
+          </button>
+          <button id="lay-tires" type="button" class="lay-btn px-3 py-2 rounded-lg text-xs font-semibold text-left transition text-slate-300 hover:bg-[#0E223D] hover:text-white border border-transparent">
+            <div>Tires Load Card (Slide 4)</div>
+            <div class="text-[10px] font-normal text-slate-400">Load / 6 wheels in kg &amp; Newtons</div>
+          </button>
+          <button id="lay-full" type="button" class="lay-btn px-3 py-2 rounded-lg text-xs font-semibold text-left transition text-slate-300 hover:bg-[#0E223D] hover:text-white border border-transparent">
+            <div>Full Overview (Slide 3 + 4)</div>
+            <div class="text-[10px] font-normal text-slate-400">Wide 2-column breakdown + tire KPIs</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Display Options -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#14B8A6] font-mono-tech">3. Display Options</span>
+        <div class="flex flex-col gap-1 p-2 rounded-xl bg-[#07172F] border border-[#1E3A5F] text-xs">
+          <label class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E223D] cursor-pointer text-slate-200">
+            <input id="opt-transparent" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#10B981] cursor-pointer" />
+            <span>Transparent background (export)</span>
+          </label>
+          <label class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E223D] cursor-pointer text-slate-200">
+            <input id="opt-donut" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#10B981] cursor-pointer" />
+            <span>Show Donut Chart</span>
+          </label>
+          <label class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E223D] cursor-pointer text-slate-200">
+            <input id="opt-pct" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#10B981] cursor-pointer" />
+            <span>Show Percentages (%)</span>
+          </label>
+          <label class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E223D] cursor-pointer text-slate-200">
+            <input id="opt-delta" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#10B981] cursor-pointer" />
+            <span>Show Alu vs Carbon Delta</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. Quick Mass Tweaker (Collapsible Accordion, collapsed by default) -->
+      <div class="flex flex-col rounded-xl bg-[#07172F] border border-[#1E3A5F] overflow-hidden">
+        <button id="btn-accordion" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-200 hover:bg-[#0E223D] transition">
+          <span class="flex items-center gap-2">
+            <span class="text-[#14B8A6] font-mono-tech text-[10px] font-bold uppercase tracking-wider">4. Quick Mass Tweaker (g)</span>
+          </span>
+          <svg id="acc-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="acc-body" class="hidden px-3 pb-3 pt-1 border-t border-[#1E3A5F] flex flex-col gap-2">
+          <div id="tweaker-inputs" class="flex flex-col gap-1.5"></div>
+          <button id="btn-reset-masses" type="button" class="mt-1 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-[#0E223D] text-slate-300 border border-[#1E3A5F] hover:border-[#14B8A6] hover:text-white transition">
+            Reset Default Masses
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN VIEWPORT CANVAS -->
+    <main id="viewport-wrap" class="flex-1 overflow-auto custom-scroll flex items-center justify-center p-4 sm:p-8 bg-checker-dark transition-colors">
+      <div id="svg-container" class="max-w-full flex items-center justify-center drop-shadow-2xl">
+        <!-- Crisp self-contained SVG injected here -->
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA MODEL & STATE
+     * =========================================================================
+     */
+    const DEFAULT_MASSES = {
+      drivetrain: 2710,
+      chassis: 1500,
+      arm: 900,
+      power: 885,
+      electronics: 425,
+      armsCarbon: 450,
+      armsAlu: 1080
+    };
+
+    const CATEGORIES_META = [
+      { key: 'drivetrain', name: 'Drivetrain & Wheels', short: 'Drivetrain & Wheels', color: '#38BDF8' },
+      { key: 'chassis', name: 'Chassis Structure', short: 'Chassis Structure', color: '#94A3B8' },
+      { key: 'arm', name: 'Robotic Arm (6-DOF)', short: 'Robotic Arm (6-DOF)', color: '#F59E0B' },
+      { key: 'power', name: 'Power & Battery (3S)', short: 'Power & Battery (3S)', color: '#F43F5E' },
+      { key: 'arms', name: 'Suspension Arms', short: 'Suspension Arms', color: '#10B981' },
+      { key: 'electronics', name: 'Electronics & Logic', short: 'Electronics & Logic', color: '#A855F7' }
+    ];
+
+    const state = {
+      config: 'carbon',       // 'carbon' | 'alu' | 'compare'
+      layout: 'sidebar',      // 'sidebar' | 'tires' | 'full'
+      transparent: true,
+      showDonut: true,
+      showPct: true,
+      showDelta: true,
+      masses: { ...DEFAULT_MASSES }
+    };
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const FONT_SANS = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+    const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    const G_ACCEL = 9.81;
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    /**
+     * =========================================================================
+     * 2. COMPUTED METRICS
+     * =========================================================================
+     */
+    function computeMetrics() {
+      const m = state.masses;
+      const baseG = m.drivetrain + m.chassis + m.arm + m.power + m.electronics;
+      const carbonG = baseG + m.armsCarbon;
+      const aluG = baseG + m.armsAlu;
+
+      const carbonKg = carbonG / 1000;
+      const aluKg = aluG / 1000;
+
+      const carbonWheelKg = carbonKg / 6;
+      const aluWheelKg = aluKg / 6;
+
+      const carbonStaticN = carbonWheelKg * G_ACCEL;
+      const aluStaticN = aluWheelKg * G_ACCEL;
+
+      const carbonDynN = carbonStaticN * 2;
+      const aluDynN = aluStaticN * 2;
+
+      const deltaG = carbonG - aluG; // negative when carbon is lighter
+      const deltaPct = aluG > 0 ? (deltaG / aluG) * 100 : 0;
+
+      return {
+        baseG,
+        carbonG, aluG,
+        carbonKg, aluKg,
+        carbonWheelKg, aluWheelKg,
+        carbonStaticN, aluStaticN,
+        carbonDynN, aluDynN,
+        deltaG, deltaPct
+      };
+    }
+
+    function getCategoryRows(mode) {
+      const m = state.masses;
+      const armsG = mode === 'alu' ? m.armsAlu : m.armsCarbon;
+      const armsLabel = mode === 'alu' ? 'Suspension Arms (Alu)' : 'Suspension Arms (Carbon)';
+
+      const rows = [
+        { key: 'drivetrain', name: 'Drivetrain & Wheels', grams: m.drivetrain, color: '#38BDF8' },
+        { key: 'chassis', name: 'Chassis Structure', grams: m.chassis, color: '#94A3B8' },
+        { key: 'arm', name: 'Robotic Arm (6-DOF)', grams: m.arm, color: '#F59E0B' },
+        { key: 'power', name: 'Power & Battery (3S)', grams: m.power, color: '#F43F5E' },
+        { key: 'arms', name: armsLabel, grams: armsG, color: '#10B981' },
+        { key: 'electronics', name: 'Electronics & Logic', grams: m.electronics, color: '#A855F7' }
+      ];
+
+      // Sort descending by mass for clean visual hierarchy
+      rows.sort((a, b) => b.grams - a.grams);
+      const total = rows.reduce((s, r) => s + r.grams, 0);
+      rows.forEach((r) => {
+        r.kg = r.grams / 1000;
+        r.pct = total > 0 ? (r.grams / total) * 100 : 0;
+      });
+      return { rows, total };
+    }
+
+    /**
+     * =========================================================================
+     * 3. SVG DRAWING HELPERS
+     * =========================================================================
+     */
+    function drawViperHeader(parent, x, y, title, subtitle, width) {
+      // Emerald green slash "/"
+      parent.appendChild(svgEl('polygon', {
+        points: `${x},${y + 18} ${x + 6},${y + 18} ${x + 13},${y} ${x + 7},${y}`,
+        fill: '#10B981'
+      }));
+      // Title
+      parent.appendChild(svgEl('text', {
+        x: x + 21,
+        y: y + 15,
+        'font-family': FONT_SANS,
+        'font-size': '17',
+        'font-weight': '800',
+        'letter-spacing': '0.8',
+        fill: '#FFFFFF'
+      }, title));
+
+      if (subtitle) {
+        parent.appendChild(svgEl('text', {
+          x: x + 21,
+          y: y + 32,
+          'font-family': FONT_MONO,
+          'font-size': '10.5',
+          'font-weight': '500',
+          fill: '#94A3B8'
+        }, subtitle));
+      }
+
+      // Subtle divider line with emerald accent
+      const lineY = subtitle ? y + 43 : y + 27;
+      parent.appendChild(svgEl('line', {
+        x1: x, y1: lineY, x2: x + width, y2: lineY,
+        stroke: '#1E3A5F', 'stroke-width': '1.2'
+      }));
+      parent.appendChild(svgEl('line', {
+        x1: x, y1: lineY, x2: x + 64, y2: lineY,
+        stroke: '#10B981', 'stroke-width': '2'
+      }));
+      return lineY;
+    }
+
+    function drawDonutChart(parent, cx, cy, radius, strokeW, rows, totalG, centerSubLabel) {
+      const circ = 2 * Math.PI * radius;
+      // Background track
+      parent.appendChild(svgEl('circle', {
+        cx, cy, r: radius,
+        fill: 'none', stroke: '#07172F', 'stroke-width': strokeW
+      }));
+
+      let offset = 0;
+      const gap = 3.2; // crisp gap between segments
+      rows.forEach((r) => {
+        if (r.grams <= 0 || totalG <= 0) return;
+        const segLen = Math.max(0, (r.grams / totalG) * circ - gap);
+        parent.appendChild(svgEl('circle', {
+          cx, cy, r: radius,
+          fill: 'none',
+          stroke: r.color,
+          'stroke-width': strokeW,
+          'stroke-dasharray': `${segLen.toFixed(2)} ${(circ - segLen).toFixed(2)}`,
+          'stroke-dashoffset': (-offset).toFixed(2),
+          transform: `rotate(-90 ${cx} ${cy})`
+        }));
+        offset += (r.grams / totalG) * circ;
+      });
+
+      // Center KPI text
+      parent.appendChild(svgEl('text', {
+        x: cx, y: cy - 3,
+        'text-anchor': 'middle',
+        'font-family': FONT_MONO,
+        'font-size': '22',
+        'font-weight': '700',
+        fill: '#FFFFFF'
+      }, `${(totalG / 1000).toFixed(2)} kg`));
+
+      parent.appendChild(svgEl('text', {
+        x: cx, y: cy + 15,
+        'text-anchor': 'middle',
+        'font-family': FONT_SANS,
+        'font-size': '10.5',
+        'font-weight': '600',
+        fill: '#14B8A6'
+      }, centerSubLabel));
+    }
+
+    function drawCategoryRows(parent, x, y, width, rows, maxGrams) {
+      const rowH = 38;
+      rows.forEach((r, idx) => {
+        const ry = y + idx * rowH;
+
+        // Color dot
+        parent.appendChild(svgEl('circle', {
+          cx: x + 6, cy: ry + 9, r: 4.5, fill: r.color
+        }));
+
+        // Category Name
+        parent.appendChild(svgEl('text', {
+          x: x + 18, y: ry + 13,
+          'font-family': FONT_SANS,
+          'font-size': '12',
+          'font-weight': '600',
+          fill: '#E2E8F0'
+        }, r.name));
+
+        // Right-aligned mass + optional percentage
+        const valText = state.showPct
+          ? `${r.kg.toFixed(2)} kg  (${r.pct.toFixed(1)}%)`
+          : `${r.kg.toFixed(2)} kg`;
+        parent.appendChild(svgEl('text', {
+          x: x + width, y: ry + 13,
+          'text-anchor': 'end',
+          'font-family': FONT_MONO,
+          'font-size': '11.5',
+          'font-weight': '600',
+          fill: '#F8FAFC'
+        }, valText));
+
+        // Proportional bar track
+        const barY = ry + 21;
+        const barH = 6.5;
+        parent.appendChild(svgEl('rect', {
+          x: x + 18, y: barY, width: width - 18, height: barH, rx: 3.25,
+          fill: '#07172F'
+        }));
+
+        // Proportional bar fill
+        const fillW = maxGrams > 0 ? Math.max(4, ((r.grams / maxGrams) * (width - 18))) : 0;
+        parent.appendChild(svgEl('rect', {
+          x: x + 18, y: barY, width: fillW.toFixed(1), height: barH, rx: 3.25,
+          fill: r.color
+        }));
+      });
+      return y + rows.length * rowH;
+    }
+
+    function drawKPIBox(parent, x, y, w, h, label, value, sub, accentColor = '#10B981') {
+      parent.appendChild(svgEl('rect', {
+        x, y, width: w, height: h, rx: 10,
+        fill: '#07172F', stroke: '#1E3A5F', 'stroke-width': '1.2'
+      }));
+      // Top accent bar
+      parent.appendChild(svgEl('rect', {
+        x: x + 12, y: y, width: 32, height: 2.5, rx: 1.25,
+        fill: accentColor
+      }));
+      parent.appendChild(svgEl('text', {
+        x: x + 12, y: y + 19,
+        'font-family': FONT_SANS,
+        'font-size': '10',
+        'font-weight': '600',
+        'letter-spacing': '0.4',
+        fill: '#94A3B8'
+      }, label.toUpperCase()));
+      parent.appendChild(svgEl('text', {
+        x: x + 12, y: y + 41,
+        'font-family': FONT_MONO,
+        'font-size': '18',
+        'font-weight': '700',
+        fill: '#FFFFFF'
+      }, value));
+      if (sub) {
+        parent.appendChild(svgEl('text', {
+          x: x + 12, y: y + 57,
+          'font-family': FONT_MONO,
+          'font-size': '10',
+          'font-weight': '500',
+          fill: accentColor
+        }, sub));
+      }
+    }
+
+    function drawDeltaPill(parent, x, y, w, metrics) {
+      const sign = metrics.deltaG <= 0 ? '' : '+';
+      const txt = `Carbon vs Alu Savings: ${sign}${metrics.deltaG} g (${sign}${metrics.deltaPct.toFixed(1)}%)`;
+      parent.appendChild(svgEl('rect', {
+        x, y, width: w, height: 30, rx: 8,
+        fill: '#10B981', 'fill-opacity': '0.12',
+        stroke: '#10B981', 'stroke-width': '1', 'stroke-opacity': '0.55'
+      }));
+      parent.appendChild(svgEl('text', {
+        x: x + w / 2, y: y + 19,
+        'text-anchor': 'middle',
+        'font-family': FONT_MONO,
+        'font-size': '11.5',
+        'font-weight': '700',
+        fill: '#34D399'
+      }, txt));
+    }
+
+    /**
+     * =========================================================================
+     * 4. BUILDERS FOR THE 3 SLIDE LAYOUTS
+     * =========================================================================
+     */
+    function buildSlideSVG() {
+      const metrics = computeMetrics();
+      const pad = 22;
+
+      // -----------------------------------------------------------------------
+      // LAYOUT 1: SIDEBAR CARD (SLIDE 3) — ~440px wide vertical card
+      // -----------------------------------------------------------------------
+      if (state.layout === 'sidebar') {
+        const W = 440;
+        const innerW = W - pad * 2;
+        const isCompare = state.config === 'compare';
+        const activeMode = state.config === 'alu' ? 'alu' : 'carbon';
+        const { rows, total } = getCategoryRows(activeMode);
+
+        // Compute dynamic height
+        let curY = pad;
+        const headerBottom = curY + 43;
+        curY = headerBottom + 18;
+
+        const donutBlockH = (state.showDonut && !isCompare) ? 168 : 0;
+        const compareBlockH = isCompare ? 102 : 0;
+        const rowsH = rows.length * 38;
+        const deltaH = state.showDelta ? 42 : 0;
+        const kpiH = 74;
+        const H = curY + donutBlockH + compareBlockH + rowsH + deltaH + kpiH + pad + 10;
+
+        const svg = svgEl('svg', {
+          id: 'slide-svg', xmlns: SVG_NS, viewBox: `0 0 ${W} ${H}`, width: W, height: H,
+          style: `width:${W}px;max-width:100%;height:auto;display:block;`
+        });
+
+        // Card container
+        svg.appendChild(svgEl('rect', {
+          x: 1, y: 1, width: W - 2, height: H - 2, rx: 16,
+          fill: '#0E223D', stroke: '#1E3A5F', 'stroke-width': '1.5'
+        }));
+
+        const subTitle = isCompare
+          ? 'CARBON TUBES vs ALU PROFILES'
+          : (activeMode === 'alu' ? 'OPTION A · ALUMINUM 20×20 PROFILES' : 'OPTION B · CARBON Ø16 TUBES');
+        let y = drawViperHeader(svg, pad, pad, 'MASS BUDGET', subTitle, innerW) + 18;
+
+        if (isCompare) {
+          // Dual comparison bar block
+          const maxTot = Math.max(metrics.carbonG, metrics.aluG, 1);
+          const drawCompRow = (ry, label, kg, col, badge) => {
+            svg.appendChild(svgEl('text', { x: pad, y: ry + 13, 'font-family': FONT_SANS, 'font-size': '12', 'font-weight': '700', fill: '#FFFFFF' }, label));
+            svg.appendChild(svgEl('text', { x: pad + innerW, y: ry + 13, 'text-anchor': 'end', 'font-family': FONT_MONO, 'font-size': '13', 'font-weight': '700', fill: col }, `${kg.toFixed(2)} kg`));
+            svg.appendChild(svgEl('rect', { x: pad, y: ry + 20, width: innerW, height: 10, rx: 5, fill: '#07172F' }));
+            svg.appendChild(svgEl('rect', { x: pad, y: ry + 20, width: ((kg * 1000 / maxTot) * innerW).toFixed(1), height: 10, rx: 5, fill: col }));
+          };
+          drawCompRow(y, 'Option B — Carbon Fiber Tubes', metrics.carbonKg, '#10B981');
+          drawCompRow(y + 44, 'Option A — Aluminum Profiles', metrics.aluKg, '#38BDF8');
+          y += 96;
+        } else if (state.showDonut) {
+          drawDonutChart(svg, W / 2, y + 76, 62, 16, rows, total, activeMode === 'alu' ? 'ALU TOTAL' : 'CARBON TOTAL');
+          y += 164;
+        }
+
+        // Category breakdown rows
+        const maxRowG = Math.max(...rows.map((r) => r.grams), 1);
+        y = drawCategoryRows(svg, pad, y, innerW, rows, maxRowG) + 8;
+
+        // Optional Delta Pill
+        if (state.showDelta) {
+          drawDeltaPill(svg, pad, y, innerW, metrics);
+          y += 42;
+        }
+
+        // Bottom 2 KPI Boxes
+        const boxW = (innerW - 12) / 2;
+        if (activeMode === 'alu' && !isCompare) {
+          drawKPIBox(svg, pad, y, boxW, 68, 'Total Mass', `${metrics.aluKg.toFixed(2)} kg`, `${metrics.aluG} g`, '#38BDF8');
+          drawKPIBox(svg, pad + boxW + 12, y, boxW, 68, 'Load / Wheel', `${metrics.aluStaticN.toFixed(1)} N`, `${metrics.aluWheelKg.toFixed(2)} kg static`, '#14B8A6');
+        } else {
+          drawKPIBox(svg, pad, y, boxW, 68, 'Total Mass', `${metrics.carbonKg.toFixed(2)} kg`, `${metrics.carbonG} g`, '#10B981');
+          drawKPIBox(svg, pad + boxW + 12, y, boxW, 68, 'Load / Wheel', `${metrics.carbonStaticN.toFixed(1)} N`, `${metrics.carbonWheelKg.toFixed(2)} kg static`, '#14B8A6');
+        }
+
+        return { svg, width: W, height: H };
+      }
+
+      // -----------------------------------------------------------------------
+      // LAYOUT 2: TIRES LOAD CARD (SLIDE 4) — Dedicated compact card
+      // -----------------------------------------------------------------------
+      if (state.layout === 'tires') {
+        const W = 500;
+        const innerW = W - pad * 2;
+        const H = state.showDelta ? 410 : 368;
+
+        const svg = svgEl('svg', {
+          id: 'slide-svg', xmlns: SVG_NS, viewBox: `0 0 ${W} ${H}`, width: W, height: H,
+          style: `width:${W}px;max-width:100%;height:auto;display:block;`
+        });
+
+        svg.appendChild(svgEl('rect', {
+          x: 1, y: 1, width: W - 2, height: H - 2, rx: 16,
+          fill: '#0E223D', stroke: '#1E3A5F', 'stroke-width': '1.5'
+        }));
+
+        let y = drawViperHeader(svg, pad, pad, 'TIRE LOAD BUDGET', 'STATIC DISTRIBUTION (M / 6) & 2× DYNAMIC FACTOR · g = 9.81 m/s²', innerW) + 18;
+
+        const drawOptionBlock = (by, title, tag, totalKg, wheelKg, statN, dynN, accent) => {
+          svg.appendChild(svgEl('rect', {
+            x: pad, y: by, width: innerW, height: 112, rx: 12,
+            fill: '#07172F', stroke: '#1E3A5F', 'stroke-width': '1.2'
+          }));
+          svg.appendChild(svgEl('rect', { x: pad, y: by + 12, width: 3.5, height: 88, rx: 1.75, fill: accent }));
+
+          // Title row
+          svg.appendChild(svgEl('text', { x: pad + 16, y: by + 25, 'font-family': FONT_SANS, 'font-size': '13', 'font-weight': '700', fill: '#FFFFFF' }, title));
+          svg.appendChild(svgEl('text', { x: pad + innerW - 14, y: by + 25, 'text-anchor': 'end', 'font-family': FONT_MONO, 'font-size': '11', 'font-weight': '600', fill: accent }, tag));
+
+          // 3 columns: Total/6 | Static (N) | Dynamic 2x (N)
+          const colW = (innerW - 28) / 3;
+          const cols = [
+            { l: 'MASS / WHEEL', v: `${wheelKg.toFixed(2)} kg`, s: `${totalKg.toFixed(2)} kg ÷ 6` },
+            { l: 'STATIC LOAD', v: `${statN.toFixed(1)} N`, s: '1× gravity' },
+            { l: 'DYNAMIC PEAK', v: `${dynN.toFixed(1)} N`, s: '2× obstacle' }
+          ];
+          cols.forEach((c, i) => {
+            const cx = pad + 16 + i * colW;
+            svg.appendChild(svgEl('text', { x: cx, y: by + 50, 'font-family': FONT_SANS, 'font-size': '9.5', 'font-weight': '600', fill: '#94A3B8' }, c.l));
+            svg.appendChild(svgEl('text', { x: cx, y: by + 75, 'font-family': FONT_MONO, 'font-size': '19', 'font-weight': '700', fill: i === 2 ? accent : '#FFFFFF' }, c.v));
+            svg.appendChild(svgEl('text', { x: cx, y: by + 95, 'font-family': FONT_MONO, 'font-size': '10', 'font-weight': '500', fill: '#64748B' }, c.s));
+          });
+        };
+
+        drawOptionBlock(y, 'Option B — Carbon Fiber Tubes', 'RECOMMENDED', metrics.carbonKg, metrics.carbonWheelKg, metrics.carbonStaticN, metrics.carbonDynN, '#10B981');
+        y += 126;
+        drawOptionBlock(y, 'Option A — Aluminum Profiles', 'BASELINE', metrics.aluKg, metrics.aluWheelKg, metrics.aluStaticN, metrics.aluDynN, '#38BDF8');
+        y += 128;
+
+        if (state.showDelta) {
+          drawDeltaPill(svg, pad, y, innerW, metrics);
+        }
+
+        return { svg, width: W, height: H };
+      }
+
+      // -----------------------------------------------------------------------
+      // LAYOUT 3: FULL OVERVIEW (SLIDE 3 + 4) — Wide 2-column layout
+      // -----------------------------------------------------------------------
+      const W = 920;
+      const H = 530;
+      const innerW = W - pad * 2;
+      const activeMode = state.config === 'alu' ? 'alu' : 'carbon';
+      const { rows, total } = getCategoryRows(activeMode);
+
+      const svg = svgEl('svg', {
+        id: 'slide-svg', xmlns: SVG_NS, viewBox: `0 0 ${W} ${H}`, width: W, height: H,
+        style: `width:${W}px;max-width:100%;height:auto;display:block;`
+      });
+
+      svg.appendChild(svgEl('rect', {
+        x: 1, y: 1, width: W - 2, height: H - 2, rx: 16,
+        fill: '#0E223D', stroke: '#1E3A5F', 'stroke-width': '1.5'
+      }));
+
+      const topY = drawViperHeader(
+        svg, pad, pad,
+        'VIPER MASS & TIRE LOAD BUDGET',
+        activeMode === 'alu' ? 'CONFIGURATION: ALUMINUM 20×20 PROFILES (7.50 KG)' : 'CONFIGURATION: CARBON FIBER Ø16 TUBES (6.87 KG)',
+        innerW
+      ) + 20;
+
+      // Left Column (Breakdown + Bars)
+      const leftW = 500;
+      const maxRowG = Math.max(...rows.map((r) => r.grams), 1);
+
+      let ly = topY;
+      if (state.showDonut) {
+        // Place donut on the left of the right column or top-right; here let's put bars cleanly on left & donut + KPIs on right
+        ly = drawCategoryRows(svg, pad, ly, leftW, rows, maxRowG) + 14;
+      } else {
+        ly = drawCategoryRows(svg, pad, ly, leftW, rows, maxRowG) + 14;
+      }
+
+      if (state.showDelta) {
+        drawDeltaPill(svg, pad, ly, leftW, metrics);
+        ly += 44;
+      }
+
+      // Bottom left summary strip: Carbon vs Alu side by side
+      const stripW = (leftW - 12) / 2;
+      drawKPIBox(svg, pad, ly, stripW, 74, 'Carbon Option (B)', `${metrics.carbonKg.toFixed(2)} kg`, `${metrics.carbonStaticN.toFixed(1)} N / wheel`, '#10B981');
+      drawKPIBox(svg, pad + stripW + 12, ly, stripW, 74, 'Aluminum Option (A)', `${metrics.aluKg.toFixed(2)} kg`, `${metrics.aluStaticN.toFixed(1)} N / wheel`, '#38BDF8');
+
+      // Vertical divider
+      const divX = pad + leftW + 22;
+      svg.appendChild(svgEl('line', {
+        x1: divX, y1: topY, x2: divX, y2: H - pad,
+        stroke: '#1E3A5F', 'stroke-width': '1.2'
+      }));
+
+      // Right Column: Donut Chart + Tire Load KPIs
+      const rx = divX + 22;
+      const rightW = W - rx - pad;
+      let ry = topY;
+
+      if (state.showDonut) {
+        drawDonutChart(svg, rx + rightW / 2, ry + 84, 68, 17, rows, total, activeMode === 'alu' ? 'ALU TOTAL' : 'CARBON TOTAL');
+        ry += 186;
+      }
+
+      // Tire Load KPIs (2x2 grid)
+      const kW = (rightW - 12) / 2;
+      const isAlu = activeMode === 'alu';
+      const wKg = isAlu ? metrics.aluWheelKg : metrics.carbonWheelKg;
+      const sN = isAlu ? metrics.aluStaticN : metrics.carbonStaticN;
+      const dN = isAlu ? metrics.aluDynN : metrics.carbonDynN;
+      const tKg = isAlu ? metrics.aluKg : metrics.carbonKg;
+      const acc = isAlu ? '#38BDF8' : '#10B981';
+
+      drawKPIBox(svg, rx, ry, kW, 74, 'Mass / Wheel', `${wKg.toFixed(2)} kg`, `${tKg.toFixed(2)} kg ÷ 6`, acc);
+      drawKPIBox(svg, rx + kW + 12, ry, kW, 74, 'Static Load', `${sN.toFixed(1)} N`, 'Flat ground (1×)', '#14B8A6');
+      drawKPIBox(svg, rx, ry + 86, kW, 74, 'Dynamic Peak', `${dN.toFixed(1)} N`, 'Obstacle (2×)', '#F59E0B');
+      drawKPIBox(svg, rx + kW + 12, ry + 86, kW, 74, 'Total Weight', `${(tKg * G_ACCEL).toFixed(1)} N`, '6 wheels total', '#94A3B8');
+
+      return { svg, width: W, height: H };
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDER & UI SYNCHRONIZATION
+     * =========================================================================
+     */
+    let currentSvgInfo = null;
+
+    function render() {
+      const m = computeMetrics();
+      document.getElementById('lbl-cfg-carbon').textContent = `${m.carbonKg.toFixed(2)} kg`;
+      document.getElementById('lbl-cfg-alu').textContent = `${m.aluKg.toFixed(2)} kg`;
+
+      // Update viewport background
+      const wrap = document.getElementById('viewport-wrap');
+      wrap.className = `flex-1 overflow-auto custom-scroll flex items-center justify-center p-4 sm:p-8 transition-colors ${
+        state.transparent ? 'bg-checker-dark' : 'bg-solid-viper'
+      }`;
+
+      // Build and mount SVG
+      const container = document.getElementById('svg-container');
+      container.innerHTML = '';
+      currentSvgInfo = buildSlideSVG();
+      container.appendChild(currentSvgInfo.svg);
+
+      // Update button styles
+      const cfgActive = 'cfg-btn px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center justify-between transition bg-[#10B981] text-[#07172F] shadow-sm';
+      const cfgIdle = 'cfg-btn px-3 py-2 rounded-lg text-xs font-semibold text-left flex items-center justify-between transition text-slate-300 hover:bg-[#0E223D] hover:text-white';
+      document.getElementById('cfg-carbon').className = state.config === 'carbon' ? cfgActive : cfgIdle;
+      document.getElementById('cfg-alu').className = state.config === 'alu' ? cfgActive : cfgIdle;
+      document.getElementById('cfg-compare').className = state.config === 'compare' ? cfgActive : cfgIdle;
+
+      const layActive = 'lay-btn px-3 py-2 rounded-lg text-xs font-semibold text-left transition bg-[#1E3A5F] text-white border border-[#14B8A6]/60';
+      const layIdle = 'lay-btn px-3 py-2 rounded-lg text-xs font-semibold text-left transition text-slate-300 hover:bg-[#0E223D] hover:text-white border border-transparent';
+      document.getElementById('lay-sidebar').className = state.layout === 'sidebar' ? layActive : layIdle;
+      document.getElementById('lay-tires').className = state.layout === 'tires' ? layActive : layIdle;
+      document.getElementById('lay-full').className = state.layout === 'full' ? layActive : layIdle;
+    }
+
+    /**
+     * =========================================================================
+     * 6. QUICK MASS TWEAKER (ACCORDION)
+     * =========================================================================
+     */
+    function buildTweakerInputs() {
+      const fields = [
+        { key: 'drivetrain', label: 'Drivetrain & Wheels', color: '#38BDF8' },
+        { key: 'chassis', label: 'Chassis Structure', color: '#94A3B8' },
+        { key: 'arm', label: 'Robotic Arm (6-DOF)', color: '#F59E0B' },
+        { key: 'power', label: 'Power & Battery (4S)', color: '#F43F5E' },
+        { key: 'electronics', label: 'Electronics & Logic', color: '#A855F7' },
+        { key: 'armsCarbon', label: 'Carbon Arms (Opt. B)', color: '#10B981' },
+        { key: 'armsAlu', label: 'Alu Arms (Opt. A)', color: '#14B8A6' }
+      ];
+
+      const container = document.getElementById('tweaker-inputs');
+      container.innerHTML = '';
+      fields.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 text-[11px]';
+        row.innerHTML = `
+          <span class="flex items-center gap-1.5 text-slate-300 truncate">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${f.color}"></span>
+            <span class="truncate">${f.label}</span>
+          </span>
+          <input type="number" min="0" max="20000" step="5" value="${state.masses[f.key]}" data-mkey="${f.key}"
+            class="w-20 px-2 py-1 rounded-md bg-[#0E223D] border border-[#1E3A5F] text-right font-mono-tech text-white focus:outline-none focus:border-[#10B981]" />
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('input[data-mkey]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const val = Math.max(0, Number(e.target.value) || 0);
+          state.masses[e.target.dataset.mkey] = val;
+          render();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 7. EXPORT SVG & EXPORT PNG HD (3×)
+     * =========================================================================
+     */
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function getExportFilename() {
+      return `viper_mass_${state.layout}_${state.config}`;
+    }
+
+    function exportSVG() {
+      try {
+        if (!currentSvgInfo) return;
+        const serializer = new XMLSerializer();
+        const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(currentSvgInfo.svg);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const fname = `${getExportFilename()}.svg`;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`SVG exported: ${fname}`);
+      } catch (err) {
+        showToast('Error exporting SVG.');
+      }
+    }
+
+    function exportPNG() {
+      try {
+        if (!currentSvgInfo) return;
+        const { svg, width, height } = currentSvgInfo;
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const img = new Image();
+        img.onload = () => {
+          const scale = 3;
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          const ctx = canvas.getContext('2d');
+
+          if (!state.transparent) {
+            ctx.fillStyle = '#07172F';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+
+          const fname = `${getExportFilename()}${state.transparent ? '_transparent' : ''}_3x.png`;
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(`PNG HD (3×) exported: ${fname}`);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('Error generating PNG.');
+        };
+        img.src = url;
+      } catch (err) {
+        showToast('PNG export unavailable in this browser.');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT LISTENERS & INIT
+     * =========================================================================
+     */
+    document.getElementById('cfg-carbon').addEventListener('click', () => { state.config = 'carbon'; render(); });
+    document.getElementById('cfg-alu').addEventListener('click', () => { state.config = 'alu'; render(); });
+    document.getElementById('cfg-compare').addEventListener('click', () => { state.config = 'compare'; render(); });
+
+    document.getElementById('lay-sidebar').addEventListener('click', () => { state.layout = 'sidebar'; render(); });
+    document.getElementById('lay-tires').addEventListener('click', () => { state.layout = 'tires'; render(); });
+    document.getElementById('lay-full').addEventListener('click', () => { state.layout = 'full'; render(); });
+
+    document.getElementById('opt-transparent').addEventListener('change', (e) => { state.transparent = e.target.checked; render(); });
+    document.getElementById('opt-donut').addEventListener('change', (e) => { state.showDonut = e.target.checked; render(); });
+    document.getElementById('opt-pct').addEventListener('change', (e) => { state.showPct = e.target.checked; render(); });
+    document.getElementById('opt-delta').addEventListener('change', (e) => { state.showDelta = e.target.checked; render(); });
+
+    document.getElementById('btn-accordion').addEventListener('click', () => {
+      const body = document.getElementById('acc-body');
+      const chev = document.getElementById('acc-chevron');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    document.getElementById('btn-reset-masses').addEventListener('click', () => {
+      state.masses = { ...DEFAULT_MASSES };
+      buildTweakerInputs();
+      render();
+      showToast('Default masses restored.');
+    });
+
+    document.getElementById('btn-export-svg').addEventListener('click', exportSVG);
+    document.getElementById('btn-export-png').addEventListener('click', exportPNG);
+
+    // Init
+    buildTweakerInputs();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Confidentiality & Local-only files (per git_contexte.md — public simulation repo)
+.env
+.env.*
+private/
+local_cases/
+gemini_example/
+*.step
+*.stp
+*.igs
+*.iges
+*.f3d
+*.sldprt
+*.sldasm
+*.urdf

@@ -1,0 +1,34 @@
+{
+  "tpu_98a": {
+    "name": "TPU 98A (FDM)",
+    "E_MPa": 26.0,
+    "nu": 0.45,
+    "sigma_y_MPa": 8.5,
+    "rho_g_cm3": 1.21,
+    "notes": "Linear elastic assumption valid for strains < 15%."
+  },
+  "petg": {
+    "name": "PETG (FDM)",
+    "E_MPa": 2100.0,
+    "nu": 0.38,
+    "sigma_y_MPa": 45.0,
+    "rho_g_cm3": 1.27,
+    "notes": "3D-printed rims, brackets, and structural joints."
+  },
+  "carbon_tube_16": {
+    "name": "Carbon Fiber Tube (OD 16 / ID 14 mm)",
+    "E_MPa": 70000.0,
+    "nu": 0.30,
+    "sigma_y_MPa": 600.0,
+    "rho_g_cm3": 1.55,
+    "notes": "Equivalent longitudinal modulus (3K woven)."
+  },
+  "alu_6061_20x20": {
+    "name": "Aluminum 6061-T6 (20x20 profile)",
+    "E_MPa": 69000.0,
+    "nu": 0.33,
+    "sigma_y_MPa": 276.0,
+    "rho_g_cm3": 2.70,
+    "notes": "Standard structural extrusion profile."
+  }
+}

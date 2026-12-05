@@ -1,0 +1,26 @@
+{
+  "viper_rover_hub_cao_slides_cdr_2026.html": {
+    "title": "VIPER Rover — Hub CAO & Slides 3D",
+    "category": "CAD & 3D",
+    "year": "2026",
+    "milestone": "CDR 2026",
+    "summary": "Interactive 2D Fusion 360 blueprints (Design A 180 mm vs Design B 90 mm), aligned slide schematics, and Three.js 3D Rocker-Bogie & Internal Chassis explorer with STL/PNG export.",
+    "tags": ["Three.js 3D", "Fusion 360", "Rocker-Bogie", "STL Export"]
+  },
+  "viper_rover_wheel_vs_3d_print_test_coupon_visualizer_cdr_2026.html": {
+    "title": "Wheel vs. 3D Print Test Coupon Visualizer",
+    "category": "Tires & Lattice",
+    "year": "2026",
+    "milestone": "CDR 2026",
+    "summary": "Parametric comparison between full Ø120 mm TPU 98A airless wheels and open-sided L×60×20 mm bench test coupons (Gyroid 5%/7%, Honeycomb 1.0/0.8 mm, 16× S-Spokes).",
+    "tags": ["TPU 98A", "Gyroid", "Honeycomb", "Bench Calibration"]
+  },
+  "viper_rover_mass_budget_visualizer_cdr_2026.html": {
+    "title": "VIPER Mass & Tire Load Budget",
+    "category": "Systems & Budget",
+    "year": "2026",
+    "milestone": "CDR 2026",
+    "summary": "Interactive mass breakdown (Carbon 6.87 kg vs Aluminum 7.50 kg), per-wheel static/dynamic load calculator, quick mass tweaker, and slide-ready SVG/PNG cards.",
+    "tags": ["Mass Budget", "Carbon vs Alu", "6-Wheel Loads", "Donut Chart"]
+  }
+}

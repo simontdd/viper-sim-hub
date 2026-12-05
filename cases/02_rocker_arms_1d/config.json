@@ -1,0 +1,76 @@
+{
+  "id": "02_rocker_arms_1d",
+  "title": "Rocker-Bogie Design A — Carbon Tube Ø16 mm",
+  "subtitle": "Full Suspension Frame (600 mm Wheelbase, Real P_bogie Pin & Wheel Legs)",
+  "category": "Suspension & Frame",
+  "year": "2026",
+  "milestone": "CDR 2026",
+  "type": "beam_1d",
+  "material": "carbon_tube_16",
+  "section": {
+    "type": "hollow_circle",
+    "od_mm": 16.0,
+    "id_mm": 14.0
+  },
+  "subdivisions": 12,
+  "nodes": {
+    "W3": [-320.0, 60.0],
+    "M3": [-320.0, 152.0],
+    "S3": [-320.0, 231.0],
+    "P_main": [0.0, 260.0],
+    "P_bogie": [160.0, 231.0],
+    "W2": [40.0, 60.0],
+    "M2": [40.0, 152.0],
+    "W1": [280.0, 60.0],
+    "M1": [280.0, 152.0],
+    "S1": [280.0, 231.0]
+  },
+  "members": [
+    { "start": "S3", "end": "P_main", "group": "rocker" },
+    { "start": "P_main", "end": "P_bogie", "group": "rocker" },
+    { "start": "P_bogie", "end": "S1", "group": "bogie", "hinge_start_group": "bogie_pivot" },
+    { "start": "P_bogie", "end": "M2", "group": "bogie", "hinge_start_group": "bogie_pivot" },
+    { "start": "S1", "end": "M1", "group": "servo", "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 24.0, "height_mm": 24.0 }, "subdivisions": 6 },
+    { "start": "M1", "end": "W1", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 },
+    { "start": "M2", "end": "W2", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 },
+    { "start": "S3", "end": "M3", "group": "servo", "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 24.0, "height_mm": 24.0 }, "subdivisions": 6 },
+    { "start": "M3", "end": "W3", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 }
+  ],
+  "supports": [
+    { "node": "P_main", "type": "fixed" },
+    { "node": "W2", "type": "roller_y" },
+    { "node": "W3", "type": "roller_y" }
+  ],
+  "load_cases": [
+    {
+      "id": "static_1x",
+      "label": "Static 1× (11.2 N)",
+      "subtitle": "Flat ground front wheel reaction (6.87 kg Carbon setup)",
+      "loads": [
+        { "node": "W1", "fx_N": 0.0, "fy_N": 11.2, "label": "W1: 11.2 N (1×)" }
+      ]
+    },
+    {
+      "id": "dynamic_2x",
+      "label": "Dynamic 2× (22.5 N)",
+      "subtitle": "2× bump impact at front wheel axle W1",
+      "loads": [
+        { "node": "W1", "fx_N": 0.0, "fy_N": 22.5, "label": "W1: 22.5 N (2×)" }
+      ]
+    },
+    {
+      "id": "obstacle_climb",
+      "label": "180 mm Obstacle Climb",
+      "subtitle": "Combined vertical (16 N) + horizontal rock impact (-11.2 N) at W1",
+      "loads": [
+        { "node": "W1", "fx_N": -11.2, "fy_N": 16.0, "label": "W1: 19.5 N (Climb)" }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Exact Fusion 360 Design A coordinates (180 mm obstacle clearance, 600 mm wheelbase, 1:2 rocker ratio).",
+    "Carbon Fiber Ø16 / ID 14 mm tubes for rocker & bogie arms; Aluminum motor/servo brackets modeled for vertical wheel legs.",
+    "True internal pin hinge at P_bogie: continuous bogie (M2–P_bogie–S1) articulates freely with M = 0 across the pivot.",
+    "Main differential pivot P_main locked in bending; middle (W2) and rear (W3) axles supported vertically on ground."
+  ]
+}

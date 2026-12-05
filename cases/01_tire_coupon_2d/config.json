@@ -1,0 +1,56 @@
+{
+  "id": "01_tire_coupon_2d",
+  "title": "TPU 98A Tire Coupon — Honeycomb (1.0 mm)",
+  "subtitle": "37×20×60 mm Open-Sided Bench Coupon · Carbon Setup (6.87 kg)",
+  "category": "Tires & Lattice",
+  "year": "2026",
+  "milestone": "CDR 2026",
+  "type": "fea_2d",
+  "material": "tpu_98a",
+  "geometry": {
+    "width_mm": 37.0,
+    "height_mm": 20.0,
+    "depth_mm": 60.0,
+    "top_skin_mm": 2.25,
+    "bottom_skin_mm": 2.70,
+    "mesh_size_mm": 0.70,
+    "honeycomb": {
+      "wall_mm": 1.0,
+      "cell_radius_mm": 8.0,
+      "orientation": "flat",
+      "open_sides": true
+    }
+  },
+  "load_cases": [
+    {
+      "id": "static_1x",
+      "label": "Static 1× (11.2 N)",
+      "subtitle": "Flat ground · 6.87 kg ÷ 6 wheels",
+      "fx_N": 0.0,
+      "fy_N": -11.2,
+      "arrow_label": "Fy = 11.2 N (1× Static)"
+    },
+    {
+      "id": "dynamic_2x",
+      "label": "Dynamic 2× (22.5 N)",
+      "subtitle": "Obstacle drop / peak bump load",
+      "fx_N": 0.0,
+      "fy_N": -22.5,
+      "arrow_label": "Fy = 22.5 N (2× Dynamic)"
+    },
+    {
+      "id": "slope_shear",
+      "label": "10° Slope (11.2 + 2.0 N)",
+      "subtitle": "Combined vertical load + 10° slope traction shear",
+      "fx_N": 2.0,
+      "fy_N": -11.2,
+      "arrow_label": "F = 11.4 N (10° Slope)"
+    }
+  ],
+  "assumptions": [
+    "Linear elastic isotropic TPU 98A model (E = 26 MPa, nu = 0.45); strains > 15% enter nonlinear hyperelastic regime.",
+    "2D plane stress across uniform 60 mm tire width; open left/right edges replicate bench coupon (no hoop tension).",
+    "Bottom tread fixed in Y (uy = 0); bottom center pinned in X to allow free lateral Poisson bulge.",
+    "P2 quadratic triangular elements eliminate shear locking in 1.0 mm bending cell walls."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "04_tire_spokes_2d",
+  "title": "TPU 98A Tire Coupon — Curved S-Spokes",
+  "subtitle": "37×20×60 mm Compliant Rib Architecture · Carbon Setup (6.87 kg)",
+  "category": "Tires & Lattice",
+  "year": "2026",
+  "milestone": "CDR 2026",
+  "type": "fea_2d",
+  "material": "tpu_98a",
+  "geometry": {
+    "width_mm": 37.0,
+    "height_mm": 20.0,
+    "depth_mm": 60.0,
+    "top_skin_mm": 2.25,
+    "bottom_skin_mm": 2.70,
+    "mesh_size_mm": 0.65,
+    "s_spokes": {
+      "count": 4,
+      "wall_mm": 1.15,
+      "amplitude_mm": 3.5,
+      "open_sides": true,
+      "curve_samples": 16
+    }
+  },
+  "load_cases": [
+    {
+      "id": "static_1x",
+      "label": "Static 1× (11.2 N)",
+      "subtitle": "Flat ground · 6.87 kg ÷ 6 wheels",
+      "fx_N": 0.0,
+      "fy_N": -11.2,
+      "arrow_label": "Fy = 11.2 N (1× Static)"
+    },
+    {
+      "id": "dynamic_2x",
+      "label": "Dynamic 2× (22.5 N)",
+      "subtitle": "Obstacle drop / peak bump load",
+      "fx_N": 0.0,
+      "fy_N": -22.5,
+      "arrow_label": "Fy = 22.5 N (2× Dynamic)"
+    },
+    {
+      "id": "slope_shear",
+      "label": "10° Slope (11.2 + 2.0 N)",
+      "subtitle": "Combined vertical load + 10° slope traction shear",
+      "fx_N": 2.0,
+      "fy_N": -11.2,
+      "arrow_label": "F = 11.4 N (10° Slope)"
+    }
+  ],
+  "assumptions": [
+    "Sinusoidal S-spoke ribs (t = 1.15 mm, amplitude = 3.5 mm) act as flexural leaf springs under vertical wheel load.",
+    "2D plane stress across 60 mm tire width; compared directly against Honeycomb 1.0 mm on identical 37×20 mm coupon envelope.",
+    "P2 quadratic triangular mesh resolves high-curvature bending stress concentrations at S-spoke roots."
+  ]
+}

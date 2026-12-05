@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIPER Sim Hub — Mechanical FEA &amp; Engineering Archive</title>
+  <link rel="stylesheet" href="core/theme_viper.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================================================================= -->
+    <!-- PERSISTENT TOP NAVIGATION BAR                                     -->
+    <!-- ================================================================= -->
+    <header class="topbar">
+      <div id="brand-home" class="brand" title="Return to Central Hub">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 5L12 20L20 5H16.2L12 13.2L7.8 5H4Z" fill="var(--brand-primary)" />
+            <circle cx="12" cy="6.5" r="1.9" fill="var(--accent-cyan)" />
+          </svg>
+        </div>
+        <div class="brand-info">
+          <div class="brand-row">
+            <span class="brand-title">VIPER Sim Hub</span>
+            <span class="brand-pill">EPFL · CDR 2026</span>
+          </div>
+          <span class="brand-sub">FEA Mechanical Studio &amp; Team Engineering Archive</span>
+        </div>
+      </div>
+
+      <!-- Main Workspace Navigation -->
+      <nav class="nav-tabs" aria-label="Workspace Views">
+        <button type="button" class="nav-tab-btn active" data-view="hub">
+          Hub &amp; Projects <span id="badge-total" class="tab-count">0</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-view="studio">
+          FEA Studio <span id="badge-fea" class="tab-count">0</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-view="archive">
+          Interactive Tools <span id="badge-arch" class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Right: Multi-Theme Switcher + Contextual Export Buttons -->
+      <div class="topbar-right">
+        <div class="theme-switcher" role="group" aria-label="Color Theme">
+          <button type="button" class="theme-btn active" data-theme-pick="studio" title="Neutral Engineering Dark">Studio</button>
+          <button type="button" class="theme-btn" data-theme-pick="light" title="Clean Blueprint Light">Light</button>
+          <button type="button" class="theme-btn" data-theme-pick="viper" title="VIPER CDR 2026 Team Theme">VIPER</button>
+        </div>
+
+        <div id="studio-export-actions" class="studio-actions hidden">
+          <label class="chk-pill" title="Export with transparent alpha background for slides">
+            <input type="checkbox" id="transparent-bg" checked />
+            <span>Transparent BG</span>
+          </label>
+          <button id="btn-export-png" class="btn btn-primary" type="button">Export PNG (3×)</button>
+          <button id="btn-export-svg" class="btn btn-outline" type="button">Export SVG</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN VIEWS CONTAINER                                              -->
+    <!-- ================================================================= -->
+    <div class="view-container">
+
+      <!-- =============================================================== -->
+      <!-- VIEW 1: CENTRAL HUB & ARCHIVE DIRECTORY                         -->
+      <!-- =============================================================== -->
+      <section id="view-hub" class="view-panel active">
+        <div class="hub-scroll">
+          <div class="hub-inner">
+            <!-- Hero Summary -->
+            <div class="hub-hero">
+              <div class="hub-hero-copy">
+                <div class="hub-eyebrow">Central Engineering Repository · 100% Static GitHub Pages</div>
+                <h1>Mechanical Simulations, CAD Viewers &amp; Project Archives</h1>
+                <p>
+                  Unified workspace combining Python Finite Element Analysis (2D Plane Stress &amp; 1D Euler-Bernoulli Frames)
+                  with interactive team visualizers and historical rover tools. Drop any new case in <code>cases/</code> or
+                  HTML tool in <code>archives/</code> to auto-index it here.
+                </p>
+              </div>
+              <div class="hub-stats">
+                <div class="stat-chip">
+                  <span id="stat-fea" class="s-val">0</span>
+                  <span class="s-lbl">FEA Studies</span>
+                </div>
+                <div class="stat-chip">
+                  <span id="stat-lc" class="s-val">0</span>
+                  <span class="s-lbl">Load Cases</span>
+                </div>
+                <div class="stat-chip">
+                  <span id="stat-arch" class="s-val">0</span>
+                  <span class="s-lbl">Archive Tools</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="hub-toolbar">
+              <div class="filter-pills" id="hub-filters">
+                <button type="button" class="filter-pill active" data-filter="all">All Projects</button>
+                <button type="button" class="filter-pill" data-filter="fea_2d">2D FEA Meshes</button>
+                <button type="button" class="filter-pill" data-filter="beam_1d">1D Beam Frames</button>
+                <button type="button" class="filter-pill" data-filter="archive">Tools &amp; Archives</button>
+              </div>
+              <div class="hub-search-row">
+                <select id="year-filter" class="viper-select" aria-label="Filter by Year">
+                  <option value="all">All Years</option>
+                </select>
+                <input
+                  id="hub-search"
+                  class="hub-input"
+                  type="search"
+                  placeholder="Search cases, materials, tools..."
+                />
+              </div>
+            </div>
+
+            <!-- FEA Studies Grid -->
+            <div id="section-fea">
+              <div class="section-header">
+                <div class="section-title">
+                  <span class="section-slash"></span>
+                  Mechanical FEA Studies (Python Solvers)
+                </div>
+                <span id="fea-section-meta" class="section-sub">gmsh + scikit-fem · numpy/scipy</span>
+              </div>
+              <div id="fea-cards-grid" class="cards-grid"></div>
+            </div>
+
+            <!-- Archive & Interactive Tools Grid -->
+            <div id="section-archives">
+              <div class="section-header">
+                <div class="section-title">
+                  <span class="section-slash"></span>
+                  Interactive Visualizers &amp; Historical Archives
+                </div>
+                <span class="section-sub">Auto-indexed from archives/</span>
+              </div>
+              <div id="archive-cards-grid" class="cards-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 2: FEA STUDIO WORKSPACE                                    -->
+      <!-- =============================================================== -->
+      <section id="view-studio" class="view-panel">
+        <div class="studio-layout">
+          <!-- Left Sidebar -->
+          <aside class="studio-sidebar">
+            <!-- 1. Active Study Switcher -->
+            <div class="ctrl-card">
+              <div class="ctrl-label">
+                <span>1. Active Study</span>
+                <button id="btn-back-hub" type="button" class="zoom-btn" style="font-size:10px;padding:2px 6px;">← All</button>
+              </div>
+              <select id="case-select" class="viper-select ctrl-select-full"></select>
+            </div>
+
+            <!-- 2. Load Case Selector (Multi-load-case real FEA) -->
+            <div class="ctrl-card">
+              <div class="ctrl-label">
+                <span>2. Load Case (Real FEA)</span>
+                <span id="lbl-lc-count" style="color:var(--text-muted);">—</span>
+              </div>
+              <div id="loadcase-buttons" class="pill-stack"></div>
+            </div>
+
+            <!-- 3. Field & Deformation Controls -->
+            <div class="ctrl-card">
+              <div class="ctrl-label">
+                <span>3. Field &amp; Deformation</span>
+                <span id="scale-value">1.0×</span>
+              </div>
+              <div id="field-buttons" class="pill-grid-2"></div>
+
+              <div class="slider-row" style="margin-top:4px;">
+                <input id="scale-slider" type="range" min="0" max="5" step="0.1" value="1.0" />
+                <div class="pill-grid-4">
+                  <button type="button" class="seg-btn center scale-preset" data-scale="0">0×</button>
+                  <button type="button" class="seg-btn center scale-preset active" data-scale="1">1×</button>
+                  <button type="button" class="seg-btn center scale-preset" data-scale="2">2×</button>
+                  <button type="button" class="seg-btn center scale-preset" data-scale="5">5×</button>
+                </div>
+              </div>
+
+              <div class="toggle-list" style="margin-top:4px;">
+                <label class="toggle-item">
+                  <span>Undeformed Ghost</span>
+                  <input type="checkbox" id="toggle-ghost" checked />
+                </label>
+                <label class="toggle-item">
+                  <span>Show Mesh Wireframe</span>
+                  <input type="checkbox" id="toggle-wireframe" />
+                </label>
+                <label class="toggle-item">
+                  <span>Loads &amp; Supports</span>
+                  <input type="checkbox" id="toggle-annotations" checked />
+                </label>
+                <label class="toggle-item">
+                  <span>Node Labels &amp; Pin Joints</span>
+                  <input type="checkbox" id="toggle-labels" checked />
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. KPIs -->
+            <div class="ctrl-card">
+              <div class="ctrl-label"><span>4. Key Metrics (KPIs)</span></div>
+              <div id="kpi-grid" class="kpi-grid"></div>
+            </div>
+
+            <!-- 5. Solver & Assumptions -->
+            <div class="ctrl-card">
+              <div class="ctrl-label"><span>5. Solver &amp; Assumptions</span></div>
+              <div class="meta-kv">
+                <strong>Solver</strong>
+                <span id="meta-solver">—</span>
+              </div>
+              <div class="meta-kv">
+                <strong>Material</strong>
+                <span id="meta-material">—</span>
+              </div>
+              <ul id="meta-assumptions" class="assumptions-list"></ul>
+            </div>
+          </aside>
+
+          <!-- Central SVG Viewport -->
+          <div class="studio-stage-wrap">
+            <div class="stage-subheader">
+              <div>
+                <div id="viewport-title" class="stage-title">Select a simulation case</div>
+                <div id="viewport-subtitle" class="stage-sub">—</div>
+              </div>
+              <span id="viewport-badge" class="stage-meta-pill">—</span>
+            </div>
+
+            <div id="svg-viewport" class="svg-viewport checker">
+              <svg id="fea-svg" viewBox="0 0 1040 640" role="img" aria-label="FEA Simulation Canvas"></svg>
+
+              <!-- Pan & Zoom Controls -->
+              <div class="zoom-toolbar">
+                <button id="zoom-out" class="zoom-btn" type="button" title="Zoom Out">−</button>
+                <button id="zoom-reset" class="zoom-btn" type="button" title="Reset View">Fit</button>
+                <button id="zoom-in" class="zoom-btn" type="button" title="Zoom In">+</button>
+              </div>
+
+              <!-- Live Hover Probe -->
+              <div id="probe-tooltip" class="probe-tooltip muted">
+                Hover over any element to inspect Stress, Displacement &amp; Safety Factor · Scroll to zoom, drag to pan
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 3: EMBEDDED ARCHIVE / INTERACTIVE TOOL VIEWER              -->
+      <!-- =============================================================== -->
+      <section id="view-archive" class="view-panel archive-workspace">
+        <div class="archive-bar">
+          <div class="archive-bar-left">
+            <button id="btn-archive-back" type="button" class="btn btn-outline">← Back to Hub</button>
+            <select id="archive-select" class="viper-select"></select>
+          </div>
+          <a id="archive-ext-link" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">
+            Open Fullscreen ↗
+          </a>
+        </div>
+        <iframe id="archive-iframe" class="archive-iframe" title="Interactive Archive Tool"></iframe>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { renderFeaResult } from "./core/fea_viewer.js";
+    import { exportPng, exportSvg } from "./core/exporter.js";
+
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      view: "hub",            // "hub" | "studio" | "archive"
+      theme: localStorage.getItem("viper_hub_theme") || "studio",
+      manifest: { cases: [], archives: [] },
+      hubFilter: "all",
+      yearFilter: "all",
+      searchQuery: "",
+
+      // FEA Studio state
+      currentData: null,
+      currentCasePath: null,
+      activeLoadCaseIdx: 0,
+      field: "von_mises_MPa",
+      scale: 1.0,
+      showGhost: true,
+      showWireframe: false,
+      showAnnotations: true,
+      showNodeLabels: true,
+      transparentBg: true,
+
+      // Pan & Zoom state for SVG scene
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+
+      // Active archive tool path
+      activeArchivePath: null,
+    };
+
+    const dom = {
+      root: document.documentElement,
+      brandHome: document.getElementById("brand-home"),
+      navTabs: document.querySelectorAll(".nav-tab-btn"),
+      themeBtns: document.querySelectorAll(".theme-btn"),
+      studioExportActions: document.getElementById("studio-export-actions"),
+      transparentBg: document.getElementById("transparent-bg"),
+      btnPng: document.getElementById("btn-export-png"),
+      btnSvg: document.getElementById("btn-export-svg"),
+
+      badgeTotal: document.getElementById("badge-total"),
+      badgeFea: document.getElementById("badge-fea"),
+      badgeArch: document.getElementById("badge-arch"),
+
+      // Hub
+      statFea: document.getElementById("stat-fea"),
+      statLc: document.getElementById("stat-lc"),
+      statArch: document.getElementById("stat-arch"),
+      hubFilters: document.querySelectorAll("#hub-filters .filter-pill"),
+      yearFilter: document.getElementById("year-filter"),
+      hubSearch: document.getElementById("hub-search"),
+      sectionFea: document.getElementById("section-fea"),
+      sectionArchives: document.getElementById("section-archives"),
+      feaCardsGrid: document.getElementById("fea-cards-grid"),
+      archiveCardsGrid: document.getElementById("archive-cards-grid"),
+
+      // Studio
+      btnBackHub: document.getElementById("btn-back-hub"),
+      caseSelect: document.getElementById("case-select"),
+      lblLcCount: document.getElementById("lbl-lc-count"),
+      loadcaseButtons: document.getElementById("loadcase-buttons"),
+      fieldButtons: document.getElementById("field-buttons"),
+      scaleSlider: document.getElementById("scale-slider"),
+      scaleValue: document.getElementById("scale-value"),
+      scalePresets: document.querySelectorAll(".scale-preset"),
+      toggleGhost: document.getElementById("toggle-ghost"),
+      toggleWireframe: document.getElementById("toggle-wireframe"),
+      toggleAnnotations: document.getElementById("toggle-annotations"),
+      toggleLabels: document.getElementById("toggle-labels"),
+      kpiGrid: document.getElementById("kpi-grid"),
+      metaSolver: document.getElementById("meta-solver"),
+      metaMaterial: document.getElementById("meta-material"),
+      metaAssumptions: document.getElementById("meta-assumptions"),
+      viewportTitle: document.getElementById("viewport-title"),
+      viewportSubtitle: document.getElementById("viewport-subtitle"),
+      viewportBadge: document.getElementById("viewport-badge"),
+      svgViewport: document.getElementById("svg-viewport"),
+      feaSvg: document.getElementById("fea-svg"),
+      probeTooltip: document.getElementById("probe-tooltip"),
+      zoomIn: document.getElementById("zoom-in"),
+      zoomOut: document.getElementById("zoom-out"),
+      zoomReset: document.getElementById("zoom-reset"),
+
+      // Archive Viewer
+      btnArchiveBack: document.getElementById("btn-archive-back"),
+      archiveSelect: document.getElementById("archive-select"),
+      archiveExtLink: document.getElementById("archive-ext-link"),
+      archiveIframe: document.getElementById("archive-iframe"),
+
+      toast: document.getElementById("toast"),
+    };
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toast.textContent = msg;
+      dom.toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toast.classList.add("hidden"), 2800);
+    }
+
+    function applyTheme(themeName) {
+      appState.theme = themeName;
+      dom.root.setAttribute("data-theme", themeName);
+      localStorage.setItem("viper_hub_theme", themeName);
+      dom.themeBtns.forEach((b) => {
+        b.classList.toggle("active", b.dataset.themePick === themeName);
+      });
+      if (appState.currentData) renderStudioSvg();
+    }
+
+    function switchView(viewName) {
+      appState.view = viewName;
+      document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+
+      dom.navTabs.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+
+      dom.studioExportActions.classList.toggle("hidden", viewName !== "studio");
+
+      // Lazy-load first FEA case if entering studio without one loaded
+      if (viewName === "studio" && !appState.currentData && appState.manifest.cases.length > 0) {
+        openFeaCase(appState.manifest.cases[0].path);
+      }
+      // Lazy-load first archive if entering archive without one loaded
+      if (viewName === "archive" && !appState.activeArchivePath && appState.manifest.archives.length > 0) {
+        openArchiveTool(appState.manifest.archives[0].path);
+      }
+    }
+
+    // =========================================================================
+    // CENTRAL HUB RENDERING
+    // =========================================================================
+    function matchesSearch(item) {
+      if (appState.yearFilter !== "all" && String(item.year || "2026") !== appState.yearFilter) {
+        return false;
+      }
+      const q = appState.searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = [
+        item.title,
+        item.subtitle,
+        item.summary,
+        item.material,
+        item.category,
+        item.milestone,
+        ...(item.tags || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    }
+
+    function renderHub() {
+      const cases = appState.manifest.cases || [];
+      const archives = appState.manifest.archives || [];
+
+      const totalLC = cases.reduce((acc, c) => acc + (c.load_case_count || 1), 0);
+      dom.statFea.textContent = String(cases.length);
+      dom.statLc.textContent = String(totalLC);
+      dom.statArch.textContent = String(archives.length);
+
+      dom.badgeFea.textContent = String(cases.length);
+      dom.badgeArch.textContent = String(archives.length);
+      dom.badgeTotal.textContent = String(cases.length + archives.length);
+
+      // Filter FEA cards
+      const showFeaSection = appState.hubFilter === "all" || appState.hubFilter === "fea_2d" || appState.hubFilter === "beam_1d";
+      const filteredCases = showFeaSection
+        ? cases.filter((c) => {
+            if (appState.hubFilter !== "all" && c.type !== appState.hubFilter) return false;
+            return matchesSearch(c);
+          })
+        : [];
+
+      dom.sectionFea.style.display = filteredCases.length > 0 ? "block" : "none";
+      dom.feaCardsGrid.innerHTML = "";
+      for (const c of filteredCases) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        const topKpis = (c.kpis || []).slice(0, 3);
+        const kpiHtml = topKpis
+          .map(
+            (k) => `
+            <div class="mini-kpi">
+              <span class="mk-lbl">${k.label}</span>
+              <span class="mk-val">${k.value} ${k.unit || ""}</span>
+            </div>`
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="card-badges">
+            <div class="badge-group">
+              <span class="type-badge ${c.type}">${c.type === "fea_2d" ? "FEA 2D" : "BEAM 1D"}</span>
+              <span class="year-badge">${c.load_case_count || 1} Load Case${(c.load_case_count || 1) > 1 ? "s" : ""}</span>
+            </div>
+            <span class="year-badge">${c.milestone || c.year || "2026"}</span>
+          </div>
+          <div class="card-heading">${c.title}</div>
+          <div class="card-desc">${c.subtitle || c.material || ""}</div>
+          <div class="card-kpi-strip">${kpiHtml}</div>
+          <div class="card-footer">
+            <span>Open in FEA Studio →</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">${c.category || "FEA"}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          openFeaCase(c.path);
+          switchView("studio");
+        });
+        dom.feaCardsGrid.appendChild(card);
+      }
+
+      // Filter Archive cards
+      const showArchiveSection = appState.hubFilter === "all" || appState.hubFilter === "archive";
+      const filteredArchives = showArchiveSection ? archives.filter(matchesSearch) : [];
+
+      dom.sectionArchives.style.display = filteredArchives.length > 0 ? "block" : "none";
+      dom.archiveCardsGrid.innerHTML = "";
+      for (const a of filteredArchives) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        const tagsHtml = (a.tags || []).map((t) => `<span class="tag-chip">${t}</span>`).join("");
+
+        card.innerHTML = `
+          <div class="card-badges">
+            <div class="badge-group">
+              <span class="type-badge archive">${a.category || "Tool"}</span>
+            </div>
+            <span class="year-badge">${a.milestone || a.year || "2026"}</span>
+          </div>
+          <div class="card-heading">${a.title}</div>
+          <div class="card-desc">${a.summary || ""}</div>
+          <div class="card-tags">${tagsHtml}</div>
+          <div class="card-footer">
+            <span>Launch Interactive Tool →</span>
+            <a class="card-link-ext" href="${a.path}" target="_blank" rel="noopener">New Tab ↗</a>
+          </div>
+        `;
+        card.querySelector(".card-link-ext").addEventListener("click", (ev) => ev.stopPropagation());
+        card.addEventListener("click", () => {
+          openArchiveTool(a.path);
+          switchView("archive");
+        });
+        dom.archiveCardsGrid.appendChild(card);
+      }
+    }
+
+    // =========================================================================
+    // FEA STUDIO LOGIC
+    // =========================================================================
+    function getActiveLoadCase() {
+      if (!appState.currentData) return null;
+      const lcs = appState.currentData.load_cases;
+      if (lcs && lcs.length > 0) {
+        return lcs[appState.activeLoadCaseIdx] || lcs[0];
+      }
+      return {
+        id: "default",
+        label: `${appState.currentData.meta.load_N} N`,
+        subtitle: appState.currentData.meta.subtitle,
+        kpis: appState.currentData.meta.kpis,
+        fields: appState.currentData.fields,
+        annotations: appState.currentData.annotations,
+      };
+    }
+
+    function applyCameraTransform() {
+      const scene = dom.feaSvg.querySelector("#layer-scene");
+      if (!scene) return;
+      const cx = 520;
+      const cy = 320;
+      scene.setAttribute(
+        "transform",
+        `translate(${(cx + appState.panX).toFixed(1)}, ${(cy + appState.panY).toFixed(1)}) scale(${appState.zoom.toFixed(3)}) translate(${-cx}, ${-cy})`
+      );
+    }
+
+    function resetCamera() {
+      appState.zoom = 1.0;
+      appState.panX = 0;
+      appState.panY = 0;
+      applyCameraTransform();
+    }
+
+    function updateProbeUI(info) {
+      if (!info) {
+        dom.probeTooltip.className = "probe-tooltip muted";
+        dom.probeTooltip.textContent = "Hover over any element to inspect Stress, Displacement & Safety Factor · Scroll to zoom, drag to pan";
+        return;
+      }
+      dom.probeTooltip.className = "probe-tooltip";
+      const parts = [
+        `Elem #${info.elemIndex}`,
+        `(${info.x.toFixed(1)}, ${info.y.toFixed(1)}) mm`,
+        `VM: ${info.vm.toFixed(2)} MPa`,
+        `Disp: ${info.disp.toFixed(3)} mm`,
+      ];
+      if (info.momentNm !== null) parts.push(`M: ${info.momentNm.toFixed(2)} N·m`);
+      if (info.strainPct !== null) parts.push(`ε: ${info.strainPct.toFixed(2)}%`);
+      if (info.sf !== null && info.sf < 900) parts.push(`SF: ${info.sf.toFixed(1)}×`);
+      dom.probeTooltip.textContent = parts.join("  ·  ");
+    }
+
+    function renderFieldButtons(activeLC) {
+      const available = [
+        { id: "von_mises_MPa", label: "Von Mises", sub: "MPa" },
+        { id: "displacement_mm", label: "Displacement", sub: "mm" },
+      ];
+      if (activeLC.fields.bending_moment_Nm) {
+        available.push({ id: "bending_moment_Nm", label: "Bending Moment", sub: "N·m" });
+      }
+      if (activeLC.fields.strain_pct) {
+        available.push({ id: "strain_pct", label: "Eq. Strain", sub: "%" });
+      }
+
+      if (!available.some((f) => f.id === appState.field)) {
+        appState.field = "von_mises_MPa";
+      }
+
+      dom.fieldButtons.innerHTML = "";
+      for (const f of available) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `seg-btn${appState.field === f.id ? " active" : ""}`;
+        btn.innerHTML = `<span>${f.label}</span><span class="seg-sub">${f.sub}</span>`;
+        btn.addEventListener("click", () => {
+          appState.field = f.id;
+          renderFieldButtons(activeLC);
+          renderStudioSvg();
+        });
+        dom.fieldButtons.appendChild(btn);
+      }
+    }
+
+    function renderLoadCaseButtons() {
+      const lcs = appState.currentData.load_cases || [getActiveLoadCase()];
+      dom.lblLcCount.textContent = `${lcs.length} case${lcs.length > 1 ? "s" : ""}`;
+      dom.loadcaseButtons.innerHTML = "";
+      lcs.forEach((lc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `seg-btn${idx === appState.activeLoadCaseIdx ? " active" : ""}`;
+        btn.innerHTML = `<span>${lc.label}</span>${lc.subtitle ? `<span class="seg-sub">${lc.subtitle}</span>` : ""}`;
+        btn.addEventListener("click", () => {
+          appState.activeLoadCaseIdx = idx;
+          renderLoadCaseButtons();
+          updateStudioMetadata();
+          renderStudioSvg();
+        });
+        dom.loadcaseButtons.appendChild(btn);
+      });
+    }
+
+    function updateStudioMetadata() {
+      const data = appState.currentData;
+      const activeLC = getActiveLoadCase();
+      const meta = data.meta;
+
+      dom.viewportTitle.textContent = meta.title;
+      dom.viewportSubtitle.textContent = `${activeLC.label}${activeLC.subtitle ? " · " + activeLC.subtitle : ""}`;
+      dom.viewportBadge.textContent = `${meta.type.toUpperCase()} · ${data.mesh.nodes.length} nodes / ${data.mesh.elements.length} elems`;
+      dom.metaSolver.textContent = meta.solver;
+      dom.metaMaterial.textContent = meta.material;
+
+      dom.metaAssumptions.innerHTML = "";
+      for (const item of meta.assumptions || []) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        dom.metaAssumptions.appendChild(li);
+      }
+
+      dom.kpiGrid.innerHTML = "";
+      for (const kpi of activeLC.kpis || meta.kpis || []) {
+        const card = document.createElement("div");
+        card.className = "kpi-card";
+        card.dataset.accent = kpi.accent || "cyan";
+        card.innerHTML = `
+          <div class="kpi-label">${kpi.label}</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">${kpi.value}</span>
+            <span class="kpi-unit">${kpi.unit || ""}</span>
+          </div>
+        `;
+        dom.kpiGrid.appendChild(card);
+      }
+
+      renderFieldButtons(activeLC);
+    }
+
+    function renderStudioSvg() {
+      if (!appState.currentData) return;
+      const activeLC = getActiveLoadCase();
+      dom.svgViewport.className = `svg-viewport ${appState.transparentBg ? "checker" : "solid"}`;
+      renderFeaResult(dom.feaSvg, appState.currentData, activeLC, {
+        scale: appState.scale,
+        field: appState.field,
+        showGhost: appState.showGhost,
+        showWireframe: appState.showWireframe,
+        showAnnotations: appState.showAnnotations,
+        showNodeLabels: appState.showNodeLabels,
+        theme: appState.theme,
+        onHover: updateProbeUI,
+      });
+      applyCameraTransform();
+    }
+
+    async function openFeaCase(resultPath) {
+      try {
+        const resp = await fetch(resultPath, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${resultPath}`);
+        appState.currentData = await resp.json();
+        appState.currentCasePath = resultPath;
+        appState.activeLoadCaseIdx = 0;
+        dom.caseSelect.value = resultPath;
+        resetCamera();
+        renderLoadCaseButtons();
+        updateStudioMetadata();
+        renderStudioSvg();
+      } catch (err) {
+        console.error(err);
+        showToast(err.message);
+      }
+    }
+
+    // =========================================================================
+    // ARCHIVE TOOL VIEWER LOGIC
+    // =========================================================================
+    function openArchiveTool(path) {
+      appState.activeArchivePath = path;
+      dom.archiveSelect.value = path;
+      dom.archiveExtLink.href = path;
+      dom.archiveIframe.src = path;
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENTS
+    // =========================================================================
+    async function init() {
+      applyTheme(appState.theme);
+
+      try {
+        const resp = await fetch("cases/manifest.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error(`Failed to fetch cases/manifest.json (HTTP ${resp.status})`);
+        appState.manifest = await resp.json();
+
+        // Populate selectors
+        dom.caseSelect.innerHTML = "";
+        for (const c of appState.manifest.cases || []) {
+          const opt = document.createElement("option");
+          opt.value = c.path;
+          opt.textContent = c.title;
+          dom.caseSelect.appendChild(opt);
+        }
+
+        dom.archiveSelect.innerHTML = "";
+        for (const a of appState.manifest.archives || []) {
+          const opt = document.createElement("option");
+          opt.value = a.path;
+          opt.textContent = `${a.title} (${a.milestone || a.year})`;
+          dom.archiveSelect.appendChild(opt);
+        }
+
+        // Populate year filter dynamically
+        const years = new Set();
+        for (const c of appState.manifest.cases || []) if (c.year) years.add(String(c.year));
+        for (const a of appState.manifest.archives || []) if (a.year) years.add(String(a.year));
+        [...years].sort().reverse().forEach((yr) => {
+          const opt = document.createElement("option");
+          opt.value = yr;
+          opt.textContent = yr;
+          dom.yearFilter.appendChild(opt);
+        });
+
+        renderHub();
+      } catch (err) {
+        console.error(err);
+        dom.feaCardsGrid.innerHTML = `<p style="color:var(--accent-red);font-family:var(--font-mono);font-size:12px;">${err.message} — Serve over HTTP (e.g. python3 -m http.server 8000).</p>`;
+      }
+    }
+
+    // Top Navigation
+    dom.brandHome.addEventListener("click", () => switchView("hub"));
+    dom.navTabs.forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    dom.themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themePick));
+    });
+
+    // Hub Filters
+    dom.hubFilters.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        appState.hubFilter = pill.dataset.filter;
+        dom.hubFilters.forEach((p) => p.classList.toggle("active", p === pill));
+        renderHub();
+      });
+    });
+    dom.yearFilter.addEventListener("change", () => {
+      appState.yearFilter = dom.yearFilter.value;
+      renderHub();
+    });
+    dom.hubSearch.addEventListener("input", () => {
+      appState.searchQuery = dom.hubSearch.value;
+      renderHub();
+    });
+
+    // Studio Controls
+    dom.btnBackHub.addEventListener("click", () => switchView("hub"));
+    dom.caseSelect.addEventListener("change", () => {
+      if (dom.caseSelect.value) openFeaCase(dom.caseSelect.value);
+    });
+
+    function setScale(val) {
+      appState.scale = val;
+      dom.scaleSlider.value = String(val);
+      dom.scaleValue.textContent = `${val.toFixed(1)}×`;
+      dom.scalePresets.forEach((b) => {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.scale) - val) < 0.05);
+      });
+      renderStudioSvg();
+    }
+
+    dom.scaleSlider.addEventListener("input", () => setScale(parseFloat(dom.scaleSlider.value)));
+    dom.scalePresets.forEach((b) => {
+      b.addEventListener("click", () => setScale(parseFloat(b.dataset.scale)));
+    });
+
+    dom.toggleGhost.addEventListener("change", () => { appState.showGhost = dom.toggleGhost.checked; renderStudioSvg(); });
+    dom.toggleWireframe.addEventListener("change", () => { appState.showWireframe = dom.toggleWireframe.checked; renderStudioSvg(); });
+    dom.toggleAnnotations.addEventListener("change", () => { appState.showAnnotations = dom.toggleAnnotations.checked; renderStudioSvg(); });
+    dom.toggleLabels.addEventListener("change", () => { appState.showNodeLabels = dom.toggleLabels.checked; renderStudioSvg(); });
+    dom.transparentBg.addEventListener("change", () => { appState.transparentBg = dom.transparentBg.checked; renderStudioSvg(); });
+
+    // Pan & Zoom on SVG Viewport
+    dom.zoomIn.addEventListener("click", () => { appState.zoom = Math.min(4.0, appState.zoom * 1.2); applyCameraTransform(); });
+    dom.zoomOut.addEventListener("click", () => { appState.zoom = Math.max(0.5, appState.zoom / 1.2); applyCameraTransform(); });
+    dom.zoomReset.addEventListener("click", resetCamera);
+
+    dom.svgViewport.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+      appState.zoom = Math.max(0.5, Math.min(4.5, appState.zoom * factor));
+      applyCameraTransform();
+    }, { passive: false });
+
+    dom.svgViewport.addEventListener("mousedown", (ev) => {
+      if (ev.target.closest(".zoom-toolbar")) return;
+      appState.dragging = true;
+      appState.dragStartX = ev.clientX - appState.panX;
+      appState.dragStartY = ev.clientY - appState.panY;
+    });
+    window.addEventListener("mousemove", (ev) => {
+      if (!appState.dragging) return;
+      appState.panX = ev.clientX - appState.dragStartX;
+      appState.panY = ev.clientY - appState.dragStartY;
+      applyCameraTransform();
+    });
+    window.addEventListener("mouseup", () => { appState.dragging = false; });
+
+    // Export Buttons
+    dom.btnSvg.addEventListener("click", () => {
+      if (!appState.currentData) return;
+      const lc = getActiveLoadCase();
+      const base = `${appState.currentData.meta.id}_${lc.id}_${appState.field}`;
+      const fname = exportSvg(dom.feaSvg, base, appState.transparentBg, appState.theme);
+      showToast(`Exported SVG: ${fname}`);
+    });
+
+    dom.btnPng.addEventListener("click", async () => {
+      if (!appState.currentData) return;
+      const lc = getActiveLoadCase();
+      const base = `${appState.currentData.meta.id}_${lc.id}_${appState.field}`;
+      dom.btnPng.disabled = true;
+      try {
+        const fname = await exportPng(dom.feaSvg, base, appState.transparentBg, 3, appState.theme);
+        showToast(`Exported PNG (3×): ${fname}`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        dom.btnPng.disabled = false;
+      }
+    });
+
+    // Archive Viewer Controls
+    dom.btnArchiveBack.addEventListener("click", () => switchView("hub"));
+    dom.archiveSelect.addEventListener("change", () => {
+      if (dom.archiveSelect.value) openArchiveTool(dom.archiveSelect.value);
+    });
+
+    init();
+  </script>
+</body>
+</html>

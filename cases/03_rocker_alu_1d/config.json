@@ -1,0 +1,75 @@
+{
+  "id": "03_rocker_alu_1d",
+  "title": "Rocker-Bogie Design A — Alu 6061 20×20 Profile",
+  "subtitle": "Baseline Comparison vs. Carbon (7.50 kg Setup · +630 g Arms Mass)",
+  "category": "Suspension & Frame",
+  "year": "2026",
+  "milestone": "CDR 2026",
+  "type": "beam_1d",
+  "material": "alu_6061_20x20",
+  "section": {
+    "type": "square_profile",
+    "outer_mm": 20.0,
+    "wall_mm": 1.5
+  },
+  "subdivisions": 12,
+  "nodes": {
+    "W3": [-320.0, 60.0],
+    "M3": [-320.0, 152.0],
+    "S3": [-320.0, 231.0],
+    "P_main": [0.0, 260.0],
+    "P_bogie": [160.0, 231.0],
+    "W2": [40.0, 60.0],
+    "M2": [40.0, 152.0],
+    "W1": [280.0, 60.0],
+    "M1": [280.0, 152.0],
+    "S1": [280.0, 231.0]
+  },
+  "members": [
+    { "start": "S3", "end": "P_main", "group": "rocker" },
+    { "start": "P_main", "end": "P_bogie", "group": "rocker" },
+    { "start": "P_bogie", "end": "S1", "group": "bogie", "hinge_start_group": "bogie_pivot" },
+    { "start": "P_bogie", "end": "M2", "group": "bogie", "hinge_start_group": "bogie_pivot" },
+    { "start": "S1", "end": "M1", "group": "servo", "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 24.0, "height_mm": 24.0 }, "subdivisions": 6 },
+    { "start": "M1", "end": "W1", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 },
+    { "start": "M2", "end": "W2", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 },
+    { "start": "S3", "end": "M3", "group": "servo", "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 24.0, "height_mm": 24.0 }, "subdivisions": 6 },
+    { "start": "M3", "end": "W3", "group": "leg",   "material": "alu_6061_20x20", "section": { "type": "solid_rect", "width_mm": 22.0, "height_mm": 22.0 }, "subdivisions": 6 }
+  ],
+  "supports": [
+    { "node": "P_main", "type": "fixed" },
+    { "node": "W2", "type": "roller_y" },
+    { "node": "W3", "type": "roller_y" }
+  ],
+  "load_cases": [
+    {
+      "id": "static_1x",
+      "label": "Static 1× (12.3 N)",
+      "subtitle": "Flat ground front wheel reaction (7.50 kg Alu setup)",
+      "loads": [
+        { "node": "W1", "fx_N": 0.0, "fy_N": 12.3, "label": "W1: 12.3 N (1×)" }
+      ]
+    },
+    {
+      "id": "dynamic_2x",
+      "label": "Dynamic 2× (24.5 N)",
+      "subtitle": "2× bump impact at front wheel axle W1",
+      "loads": [
+        { "node": "W1", "fx_N": 0.0, "fy_N": 24.5, "label": "W1: 24.5 N (2×)" }
+      ]
+    },
+    {
+      "id": "obstacle_climb",
+      "label": "180 mm Obstacle Climb",
+      "subtitle": "Combined vertical (17.5 N) + horizontal rock impact (-12.3 N) at W1",
+      "loads": [
+        { "node": "W1", "fx_N": -12.3, "fy_N": 17.5, "label": "W1: 21.4 N (Climb)" }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Direct comparison against Carbon Option B using identical Design A geometry and real P_bogie internal hinge.",
+    "Aluminum 6061-T6 20×20 mm square profile (1.5 mm wall, I = 6365 mm^4 — 4.8× stiffer than Ø16 carbon tube, but +630 g heavier).",
+    "Per-wheel loads scaled to the 7.50 kg Aluminum rover configuration (12.3 N static / 24.5 N dynamic)."
+  ]
+}

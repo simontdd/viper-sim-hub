@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIPER Rover — Hub CAO &amp; Slides (CDR 2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 + OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --viper-bg: #07172F;
+      --viper-card: #0E223D;
+      --viper-card-alt: #0B1B33;
+      --viper-border: #1B4B66;
+      --viper-emerald: #10B981;
+      --viper-neon: #00D68F;
+      --viper-red: #EF4444;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--viper-bg);
+      color: #E2E8F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Damier discret pour prévisualiser la transparence PNG */
+    .bg-checker-dark {
+      background-color: #07172F;
+      background-image:
+        linear-gradient(45deg, #0E223D 25%, transparent 25%),
+        linear-gradient(-45deg, #0E223D 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0E223D 75%),
+        linear-gradient(-45deg, transparent 75%, #0E223D 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .bg-checker-light {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .bg-studio-viper {
+      background: radial-gradient(circle at 50% 35%, #112B4F 0%, #0A1D38 55%, #07172F 100%);
+    }
+
+    /* Scrollbars propres */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #07172F;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1B4B66;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #10B981;
+    }
+
+    input[type="range"] {
+      accent-color: #00D68F;
+    }
+
+    .viewport-3d {
+      cursor: grab;
+    }
+    .viewport-3d:active {
+      cursor: grabbing;
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- ======================================================================= -->
+  <!-- BARRE DE NAVIGATION PERSISTANTE — CHARTE VIPER EPFL CDR 2026            -->
+  <!-- ======================================================================= -->
+  <nav class="shrink-0 z-30 bg-[#07172F] border-b border-[#1B4B66] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+    <!-- Logo & Titre VIPER -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-[#0E223D] border border-[#10B981]/60 flex items-center justify-center shadow-inner">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <path d="M4 5L12 20L20 5H16.2L12 13.2L7.8 5H4Z" fill="#00D68F"/>
+          <circle cx="12" cy="6.5" r="1.8" fill="#10B981"/>
+        </svg>
+      </div>
+      <div class="flex flex-col leading-tight">
+        <div class="flex items-center gap-2">
+          <span class="text-sm sm:text-base font-extrabold tracking-wide text-white">VIPER ROVER</span>
+          <span class="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono-tech font-bold rounded bg-[#10B981]/15 text-[#00D68F] border border-[#10B981]/40">
+            CDR 2026 · EPFL
+          </span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-mono-tech text-slate-400">Hub CAO &amp; Slides — Mécanique &amp; Intégration</span>
+      </div>
+    </div>
+
+    <!-- 4 Onglets Principaux -->
+    <div class="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0E223D] border border-[#1B4B66]">
+      <button data-tab="tab1" type="button" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-[#10B981] text-[#07172F] shadow-sm">
+        1. Plan Coté 2D (Fusion 360)
+      </button>
+      <button data-tab="tab2" type="button" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-[#1B4B66]/50">
+        2. Schémas Slides 2D
+      </button>
+      <button data-tab="tab3" type="button" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-[#1B4B66]/50">
+        3. Rocker-Bogie 3D
+      </button>
+      <button data-tab="tab4" type="button" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-[#1B4B66]/50">
+        4. Châssis Interne 3D
+      </button>
+    </div>
+  </nav>
+
+  <!-- Notification Toast globale -->
+  <div id="global-toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#0E223D] border border-[#00D68F] text-white text-xs font-semibold shadow-2xl"></div>
+
+  <!-- ======================================================================= -->
+  <!-- CONTENEUR PRINCIPAL DES 4 ONGLETS                                       -->
+  <!-- ======================================================================= -->
+  <main class="relative flex-1 w-full overflow-hidden bg-[#07172F]">
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : PLAN COTÉ 2D (FUSION 360)                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab1" class="tab-panel active flex-col overflow-y-auto custom-scroll p-3 sm:p-5">
+      <div class="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
+        <!-- Barre de contrôles Onglet 1 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0E223D] border border-[#1B4B66]">
+          <div class="inline-flex p-1 rounded-lg bg-[#07172F] border border-[#1B4B66]">
+            <button id="t1-sub-A" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold font-mono-tech bg-[#10B981] text-[#07172F] transition">
+              Design A — 180 mm (1,5D)
+            </button>
+            <button id="t1-sub-B" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold font-mono-tech text-slate-300 hover:text-white transition">
+              Design B — 90 mm (Compact)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Thème -->
+            <div class="inline-flex p-0.5 rounded-lg bg-[#07172F] border border-[#1B4B66]">
+              <button id="t1-theme-dark" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1B4B66] text-[#00D68F] transition">VIPER Sombre</button>
+              <button id="t1-theme-light" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition">Plan Clair</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#07172F] border border-[#1B4B66] text-xs font-medium text-slate-200 cursor-pointer">
+              <input id="t1-transparent" type="checkbox" class="w-3.5 h-3.5 rounded cursor-pointer accent-[#00D68F]" />
+              Fond transparent
+            </label>
+            <button id="t1-export-svg" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#07172F] text-slate-200 border border-[#1B4B66] hover:border-[#00D68F] hover:text-[#00D68F] transition">
+              Exporter SVG
+            </button>
+            <button id="t1-export-png" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] hover:bg-[#00D68F] transition">
+              Exporter PNG HD (3&times;)
+            </button>
+          </div>
+        </div>
+
+        <!-- Feuille technique CAO + Cartouche -->
+        <div id="t1-sheet" class="rounded-2xl border border-[#1B4B66] bg-[#0E223D] overflow-hidden shadow-xl">
+          <div id="t1-svg-wrap" class="w-full p-2 sm:p-3 border-b border-[#1B4B66] transition-colors">
+            <svg id="t1-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Cartouche inférieur : Débit tubes + Coordonnées Fusion 360 + Synthèse -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[#1B4B66] bg-[#0B1B33]">
+            <!-- Débit tubes -->
+            <div class="xl:col-span-6 p-3.5 overflow-x-auto">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#00D68F] font-mono-tech">
+                  Débit tubes carbone &Oslash; 16 mm (axe à axe)
+                </h2>
+                <span id="t1-tube-badge" class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-[#10B981]/15 text-[#00D68F] border border-[#10B981]/40"></span>
+              </div>
+              <table class="w-full text-left border-collapse text-xs font-mono-tech">
+                <thead>
+                  <tr class="border-y border-[#1B4B66] bg-[#07172F] text-slate-300">
+                    <th class="py-1.5 px-2">ID</th>
+                    <th class="py-1.5 px-2">Extrémités</th>
+                    <th class="py-1.5 px-2 text-right">Long. (mm)</th>
+                    <th class="py-1.5 px-2 text-right">Pente</th>
+                    <th class="py-1.5 px-2">Angles aux jonctions</th>
+                  </tr>
+                </thead>
+                <tbody id="t1-tbody-tubes" class="divide-y divide-[#1B4B66]/60 text-slate-200"></tbody>
+              </table>
+            </div>
+
+            <!-- Coordonnées Fusion 360 -->
+            <div class="xl:col-span-3 p-3.5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#00D68F] font-mono-tech">Points Fusion 360</h2>
+                <span class="text-[10px] font-mono-tech text-slate-400">Sol Z=0 · P_main X=0</span>
+              </div>
+              <table class="w-full text-left border-collapse text-xs font-mono-tech">
+                <thead>
+                  <tr class="border-y border-[#1B4B66] bg-[#07172F] text-slate-300">
+                    <th class="py-1 px-2">Point</th>
+                    <th class="py-1 px-2 text-right">X</th>
+                    <th class="py-1 px-2 text-right">Z</th>
+                    <th class="py-1 px-2">Rôle</th>
+                  </tr>
+                </thead>
+                <tbody id="t1-tbody-coords" class="divide-y divide-[#1B4B66]/60 text-slate-200"></tbody>
+              </table>
+            </div>
+
+            <!-- Cartouche ISO -->
+            <div class="xl:col-span-3 flex flex-col justify-between bg-[#0E223D]">
+              <div class="p-3.5 border-b border-[#1B4B66]">
+                <span class="text-[10px] uppercase tracking-widest text-[#00D68F] font-mono-tech">Plan d'encombrement · Profil</span>
+                <h1 id="t1-title" class="text-sm font-bold text-white mt-0.5"></h1>
+                <p id="t1-subtitle" class="text-[11px] text-slate-400 font-mono-tech mt-1"></p>
+              </div>
+              <div id="t1-specs" class="grid grid-cols-2 divide-x divide-y divide-[#1B4B66] text-xs font-mono-tech"></div>
+              <div class="px-3.5 py-2 bg-[#07172F] border-t border-[#1B4B66] flex items-center justify-between text-[11px] text-slate-300 font-mono-tech">
+                <span>Roues : <strong class="text-white">&Oslash; 120</strong></span>
+                <span>Bras/Servo : <strong class="text-white">92 / 79 mm</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : SCHÉMAS SLIDES 2D (PROFIL + DESSUS ALIGNÉS)                -->
+    <!-- ===================================================================== -->
+    <section id="tab2" class="tab-panel flex-col overflow-y-auto custom-scroll p-3 sm:p-5">
+      <div class="w-full max-w-[1440px] mx-auto flex flex-col gap-4">
+        <!-- Barre de contrôles Onglet 2 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0E223D] border border-[#1B4B66]">
+          <div class="inline-flex flex-wrap p-1 rounded-lg bg-[#07172F] border border-[#1B4B66]">
+            <button id="t2-sub-A" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#10B981] text-[#07172F] transition">
+              Design A — 180 mm
+            </button>
+            <button id="t2-sub-B" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
+              Design B — 90 mm
+            </button>
+            <button id="t2-sub-both" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
+              Côte à côte (A vs B)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-0.5 rounded-lg bg-[#07172F] border border-[#1B4B66]">
+              <button id="t2-theme-dark" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1B4B66] text-[#00D68F] transition">VIPER Sombre</button>
+              <button id="t2-theme-light" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition">Fond Clair</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#07172F] border border-[#1B4B66] text-xs font-medium text-slate-200 cursor-pointer">
+              <input id="t2-transparent" type="checkbox" class="w-3.5 h-3.5 rounded cursor-pointer accent-[#00D68F]" />
+              Fond transparent
+            </label>
+            <button id="t2-export-svg" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#07172F] text-slate-200 border border-[#1B4B66] hover:border-[#00D68F] hover:text-[#00D68F] transition">
+              Exporter SVG
+            </button>
+            <button id="t2-export-png" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] hover:bg-[#00D68F] transition">
+              Exporter PNG HD (3&times;)
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone des cartes de présentation -->
+        <div id="t2-stage" class="w-full grid grid-cols-1 gap-5 mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 3 : ROCKER-BOGIE 3D (THREE.JS r128)                            -->
+    <!-- ===================================================================== -->
+    <section id="tab3" class="tab-panel relative flex-1 overflow-hidden">
+      <!-- Canvas WebGL -->
+      <div id="t3-viewport" class="viewport-3d absolute inset-0 w-full h-full bg-studio-viper"></div>
+
+      <!-- Barre flottante haute -->
+      <div class="absolute top-3 left-3 right-3 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+        <!-- Modes -->
+        <div class="pointer-events-auto inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg">
+          <button id="t3-mode-A" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] transition">Design A (180 mm)</button>
+          <button id="t3-mode-B" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#1B4B66]/50 transition">Design B (90 mm)</button>
+          <button id="t3-mode-both" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#1B4B66]/50 transition">Côte à côte (A vs B)</button>
+        </div>
+
+        <!-- Caméras & Projection -->
+        <div class="pointer-events-auto inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg">
+          <button data-t3cam="isoFront" type="button" class="t3-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Iso 3/4</button>
+          <button data-t3cam="isoRear" type="button" class="t3-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Iso Arrière</button>
+          <button data-t3cam="side" type="button" class="t3-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Profil</button>
+          <button data-t3cam="top" type="button" class="t3-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Dessus</button>
+          <button data-t3cam="front" type="button" class="t3-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Face</button>
+          <span class="w-px h-4 bg-[#1B4B66] mx-0.5"></span>
+          <button id="t3-proj" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold font-mono-tech bg-[#07172F] text-[#00D68F] border border-[#1B4B66] hover:border-[#00D68F] transition">Persp 32°</button>
+        </div>
+
+        <!-- Exports -->
+        <div class="pointer-events-auto inline-flex items-center gap-2">
+          <button id="t3-export-stl" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#0E223D]/95 text-slate-200 border border-[#1B4B66] hover:border-[#00D68F] hover:text-[#00D68F] transition shadow-lg">
+            Exporter .STL
+          </button>
+          <button id="t3-export-png" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#10B981] text-[#07172F] hover:bg-[#00D68F] transition shadow-lg">
+            Capture PNG HD (2&times;)
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau inférieur gauche : Options + KPI -->
+      <div class="absolute bottom-3 left-3 right-3 sm:right-auto z-20 pointer-events-none flex flex-col gap-2 max-w-[580px]">
+        <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#1B4B66]/50 cursor-pointer text-slate-200">
+            <input id="t3-lugs" type="checkbox" checked class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+            Crampons pneus
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#1B4B66]/50 cursor-pointer text-slate-200">
+            <input id="t3-obstacle" type="checkbox" checked class="w-3.5 h-3.5 accent-orange-500 cursor-pointer" />
+            Obstacle
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#1B4B66]/50 cursor-pointer text-slate-200">
+            <input id="t3-grid" type="checkbox" checked class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+            Grille
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#1B4B66]/50 cursor-pointer text-slate-200">
+            <input id="t3-edges" type="checkbox" checked class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+            Arêtes CAO
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#1B4B66]/50 cursor-pointer text-slate-200">
+            <input id="t3-transparent" type="checkbox" class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+            Fond transparent
+          </label>
+        </div>
+        <div id="t3-specs" class="pointer-events-auto grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-2 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg text-[11px]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 4 : CHÂSSIS INTERNE 3D (ARCHITECTURE VIPER CDR 2026)           -->
+    <!-- ===================================================================== -->
+    <section id="tab4" class="tab-panel relative flex-1 overflow-hidden">
+      <!-- Canvas WebGL + Canvas 2D Callouts -->
+      <div id="t4-viewport" class="viewport-3d absolute inset-0 w-full h-full bg-studio-viper"></div>
+      <canvas id="t4-labels-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+      <!-- Barre flottante haute -->
+      <div class="absolute top-3 left-3 right-3 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+        <!-- Mode de rendu -->
+        <div class="pointer-events-auto inline-flex items-center gap-2 p-1 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg">
+          <button id="t4-render-real" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] transition">Réaliste CAO</button>
+          <button id="t4-render-cat" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Couleurs Slides</button>
+        </div>
+
+        <!-- Vues caméra -->
+        <div class="pointer-events-auto inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0E223D]/90 backdrop-blur-md border border-[#1B4B66] shadow-lg">
+          <button data-t4cam="isoFront" type="button" class="t4-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Iso Avant</button>
+          <button data-t4cam="isoRear" type="button" class="t4-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Iso Arrière</button>
+          <button data-t4cam="top" type="button" class="t4-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Dessus</button>
+          <button data-t4cam="side" type="button" class="t4-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Profil</button>
+          <button data-t4cam="front" type="button" class="t4-cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-[#1B4B66] transition">Face</button>
+          <span class="w-px h-4 bg-[#1B4B66] mx-0.5"></span>
+          <button id="t4-proj" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold font-mono-tech bg-[#07172F] text-[#00D68F] border border-[#1B4B66] transition">Persp 32°</button>
+        </div>
+
+        <!-- Export + Toggle Panel -->
+        <div class="pointer-events-auto inline-flex items-center gap-2">
+          <button id="t4-export-png" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#10B981] text-[#07172F] hover:bg-[#00D68F] transition shadow-lg">
+            Capture PNG HD (2&times;)
+          </button>
+          <button id="t4-toggle-panel" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-[#0E223D]/90 text-slate-200 border border-[#1B4B66] hover:border-[#00D68F] transition shadow-lg" title="Replier / Déplier le panneau">
+            Panneau
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau latéral gauche (Contrôles Architecture Interne) -->
+      <aside id="t4-panel" class="absolute top-16 left-3 bottom-3 z-20 w-[285px] max-w-[calc(100vw-24px)] pointer-events-auto transition-transform duration-200 flex flex-col">
+        <div class="custom-scroll overflow-y-auto flex flex-col gap-3 p-3.5 rounded-2xl bg-[#0E223D]/92 backdrop-blur-md border border-[#1B4B66] shadow-2xl">
+          <!-- Sliders -->
+          <div class="flex flex-col gap-3 pb-3 border-b border-[#1B4B66]">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-white">Extraction boîte amovible</span>
+                <span id="t4-val-extract" class="font-mono-tech text-[11px] font-bold text-[#00D68F]">0 mm</span>
+              </div>
+              <input id="t4-slider-extract" type="range" min="0" max="150" value="0" class="w-full h-1.5 bg-[#07172F] rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>En place</span>
+                <span>Maintenance (+150 mm)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-white">Opacité parois</span>
+                <span id="t4-val-opacity" class="font-mono-tech text-[11px] font-bold text-[#00D68F]">18%</span>
+              </div>
+              <input id="t4-slider-opacity" type="range" min="0" max="100" value="18" class="w-full h-1.5 bg-[#07172F] rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Filtres sous-systèmes VIPER -->
+          <div class="flex flex-col gap-1.5 pb-3 border-b border-[#1B4B66]">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#00D68F] font-mono-tech">Sous-systèmes VIPER</span>
+              <span class="text-[10px] text-slate-400">Code Slides</span>
+            </div>
+
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" data-t4cat="safety" checked class="t4-cat-chk w-3.5 h-3.5 accent-[#EF4444] cursor-pointer" />
+                <span class="text-slate-200 font-medium">E-Stop (Sécurité)</span>
+              </span>
+              <span class="w-3 h-3 rounded-full shrink-0 bg-[#EF4444]"></span>
+            </label>
+
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" data-t4cat="power" checked class="t4-cat-chk w-3.5 h-3.5 accent-[#F59E0B] cursor-pointer" />
+                <span class="text-slate-200 font-medium">4S Battery + 6&times; DRV8871</span>
+              </span>
+              <span class="w-3 h-3 rounded-full shrink-0 bg-[#F59E0B]"></span>
+            </label>
+
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" data-t4cat="box" checked class="t4-cat-chk w-3.5 h-3.5 accent-[#10B981] cursor-pointer" />
+                <span class="text-slate-200 font-medium">Boîte Amovible + Silentblocs</span>
+              </span>
+              <span class="w-3 h-3 rounded-full shrink-0 bg-[#10B981]"></span>
+            </label>
+
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" data-t4cat="logic" checked class="t4-cat-chk w-3.5 h-3.5 accent-[#06B6D4] cursor-pointer" />
+                <span class="text-slate-200 font-medium">RPi 5 + 2&times; ESP32-S3 + PDB/Buck</span>
+              </span>
+              <span class="w-3 h-3 rounded-full shrink-0 bg-[#06B6D4]"></span>
+            </label>
+
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" data-t4cat="mech" checked class="t4-cat-chk w-3.5 h-3.5 accent-[#94A3B8] cursor-pointer" />
+                <span class="text-slate-200 font-medium">Embase Bras, Pivots, Caméra</span>
+              </span>
+              <span class="w-3 h-3 rounded-full shrink-0 bg-[#94A3B8]"></span>
+            </label>
+          </div>
+
+          <!-- Options affichage -->
+          <div class="flex flex-col gap-1.5 text-xs">
+            <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-slate-200">
+              <input id="t4-labels" type="checkbox" checked class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+              Étiquettes 3D (Callouts)
+            </label>
+            <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-slate-200">
+              <input id="t4-edges" type="checkbox" checked class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+              Arêtes fines CAO
+            </label>
+            <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[#1B4B66]/40 cursor-pointer text-slate-200">
+              <input id="t4-transparent" type="checkbox" class="w-3.5 h-3.5 accent-[#00D68F] cursor-pointer" />
+              Fond transparent (PNG)
+            </label>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. DONNÉES PARTAGÉES EXACTES (mm) & UTILITAIRES GLOBAUX
+     * =========================================================================
+     */
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const FONT_UI = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const FONT_MONO = 'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace';
+
+    const DESIGNS = {
+      A: {
+        key: 'A',
+        fileBase: 'viper_designA_180mm',
+        title: 'Design A — Obstacles 180 mm (1,5D)',
+        subtitle: 'Ratio 1:2 (+160 / -320) · Empattement 600 mm · Voie 500 mm',
+        tubeNote: '4 tubes séparés (P_main à 164.5°)',
+        obstacleH: 180,
+        track: 500,
+        wheelWidth: 60,
+        wheelbaseTotal: 600,
+        wheelbaseBogie: 240,
+        wheelbaseRear: 360,
+        overallLength: 720,
+        overallWidth: 560,
+        overallHeight: 330,
+        groundClearance: 150,
+        chassis: {
+          xMin: -200, xMax: 160, length: 360, width: 260,
+          zMin: 150, zMax: 300, height: 150, diffZ: 325,
+          pMainFromRear: 200, pMainFromFront: 160
+        },
+        points: {
+          W1: { x: 280, z: 60, role: 'Axe roue AV' },
+          M1: { x: 280, z: 152, role: 'Haut bras AV' },
+          S1: { x: 280, z: 231, role: 'Haut servo AV' },
+          W2: { x: 40, z: 60, role: 'Axe roue MIL' },
+          M2: { x: 40, z: 152, role: 'Haut bras MIL (fixe)' },
+          W3: { x: -320, z: 60, role: 'Axe roue AR' },
+          M3: { x: -320, z: 152, role: 'Haut bras AR' },
+          S3: { x: -320, z: 231, role: 'Haut servo AR' },
+          P_bogie: { x: 160, z: 231, role: 'Pivot bogie' },
+          P_main: { x: 0, z: 260, role: 'Pivot principal' }
+        },
+        tubes: [
+          { id: 'B1', from: 'P_bogie', to: 'S1', length: '120.0', slope: '0.0°', angles: 'P_bogie : 146.6° · S1 : 90.0°', group: 'bogie', labelOffset: 22 },
+          { id: 'B2', from: 'P_bogie', to: 'M2', length: '143.7', slope: '33.4°', angles: 'P_bogie : 146.6° · M2 : 123.4°', group: 'bogie', labelOffset: -22 },
+          { id: 'R1', from: 'P_main', to: 'P_bogie', length: '162.6', slope: '10.3°', angles: 'P_main : 164.5° · P_bogie : libre', group: 'rocker', labelOffset: 22 },
+          { id: 'R2', from: 'P_main', to: 'S3', length: '321.3', slope: '5.2°', angles: 'P_main : 164.5° · S3 : 95.2°', group: 'rocker', labelOffset: 22 }
+        ],
+        angles: {
+          pMainInternal: '164.5°', r1Slope: '10.3°', r2Slope: '5.2°',
+          pBogieInternal: '146.6°', b2Slope: '33.4°', m2Internal: '123.4°',
+          s3Internal: '95.2°', s1Internal: '90.0°', isStraightRocker: false
+        }
+      },
+      B: {
+        key: 'B',
+        fileBase: 'viper_designB_90mm_compact',
+        title: 'Design B — Obstacles 90 mm (0,75D — Compact)',
+        subtitle: 'Ratio 1:2 (+130 / -260) · Empattement 480 mm · Voie 400 mm',
+        tubeNote: 'Rocker monobloc droit de 390.0 mm (180.0°)',
+        obstacleH: 90,
+        track: 400,
+        wheelWidth: 60,
+        wheelbaseTotal: 480,
+        wheelbaseBogie: 180,
+        wheelbaseRear: 300,
+        overallLength: 600,
+        overallWidth: 460,
+        overallHeight: 285,
+        groundClearance: 105,
+        chassis: {
+          xMin: -180, xMax: 140, length: 320, width: 220,
+          zMin: 105, zMax: 255, height: 150, diffZ: 280,
+          pMainFromRear: 180, pMainFromFront: 140
+        },
+        points: {
+          W1: { x: 220, z: 60, role: 'Axe roue AV' },
+          M1: { x: 220, z: 152, role: 'Haut bras AV' },
+          S1: { x: 220, z: 231, role: 'Haut servo AV' },
+          W2: { x: 40, z: 60, role: 'Axe roue MIL' },
+          M2: { x: 40, z: 152, role: 'Haut bras MIL (fixe)' },
+          W3: { x: -260, z: 60, role: 'Axe roue AR' },
+          M3: { x: -260, z: 152, role: 'Haut bras AR' },
+          S3: { x: -260, z: 231, role: 'Haut servo AR' },
+          P_bogie: { x: 130, z: 231, role: 'Pivot bogie' },
+          P_main: { x: 0, z: 231, role: 'Pivot principal' }
+        },
+        tubes: [
+          { id: 'B1', from: 'P_bogie', to: 'S1', length: '90.0', slope: '0.0°', angles: 'P_bogie : 138.7° · S1 : 90.0°', group: 'bogie', labelOffset: 22 },
+          { id: 'B2', from: 'P_bogie', to: 'M2', length: '119.8', slope: '41.3°', angles: 'P_bogie : 138.7° · M2 : 131.3°', group: 'bogie', labelOffset: -22 },
+          { id: 'R_mono', from: 'S3', to: 'P_bogie', length: '390.0', slope: '0.0°', angles: 'P_main : 180.0° (130+260) · S3 : 90.0°', group: 'rocker', labelOffset: 22 }
+        ],
+        angles: {
+          pMainInternal: '180.0°', r1Slope: '0.0°', r2Slope: '0.0°',
+          pBogieInternal: '138.7°', b2Slope: '41.3°', m2Internal: '131.3°',
+          s3Internal: '90.0°', s1Internal: '90.0°', isStraightRocker: true
+        }
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('global-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function downloadSVGNode(svgNode, filename) {
+      try {
+        const serializer = new XMLSerializer();
+        const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svgNode);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${filename}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`SVG exporté : ${filename}.svg`);
+      } catch (e) {
+        showToast('Erreur lors de l’export SVG.');
+      }
+    }
+
+    function downloadSVGAsPNG(svgNode, width, height, filename, isTransparent, bgHex, scale = 3) {
+      try {
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svgNode);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          const ctx = canvas.getContext('2d');
+          if (!isTransparent) {
+            ctx.fillStyle = bgHex;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `${filename}${isTransparent ? '_transparent' : ''}_${scale}x.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(`PNG HD (${scale}×) exporté : ${a.download}`);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('Erreur lors de la génération du PNG.');
+        };
+        img.src = url;
+      } catch (e) {
+        showToast('Export PNG indisponible.');
+      }
+    }
+
+    /**
+     * Exportateur STL binaire natif et fiable (compatible Three.js r128)
+     */
+    function exportGroupToBinarySTL(rootGroup, filename) {
+      try {
+        const triangles = [];
+        rootGroup.updateMatrixWorld(true);
+
+        rootGroup.traverse((obj) => {
+          if (!obj.isMesh || !obj.visible || obj.userData.excludeSTL) return;
+          const geom = obj.geometry;
+          if (!geom) return;
+
+          const nonIdx = geom.index ? geom.toNonIndexed() : geom;
+          const pos = nonIdx.attributes.position;
+          if (!pos) return;
+
+          const mat = obj.matrixWorld;
+          const vA = new THREE.Vector3();
+          const vB = new THREE.Vector3();
+          const vC = new THREE.Vector3();
+          const cb = new THREE.Vector3();
+          const ab = new THREE.Vector3();
+
+          for (let i = 0; i < pos.count; i += 3) {
+            vA.fromBufferAttribute(pos, i).applyMatrix4(mat);
+            vB.fromBufferAttribute(pos, i + 1).applyMatrix4(mat);
+            vC.fromBufferAttribute(pos, i + 2).applyMatrix4(mat);
+            cb.subVectors(vC, vB);
+            ab.subVectors(vA, vB);
+            cb.cross(ab).normalize();
+            triangles.push([cb.x, cb.y, cb.z, vA.x, vA.y, vA.z, vB.x, vB.y, vB.z, vC.x, vC.y, vC.z]);
+          }
+          if (geom.index) nonIdx.dispose();
+        });
+
+        const bufferLen = 84 + triangles.length * 50;
+        const buffer = new ArrayBuffer(bufferLen);
+        const view = new DataView(buffer);
+        view.setUint32(80, triangles.length, true);
+
+        let offset = 84;
+        for (let i = 0; i < triangles.length; i++) {
+          const t = triangles[i];
+          for (let j = 0; j < 12; j++) {
+            view.setFloat32(offset, t[j], true);
+            offset += 4;
+          }
+          view.setUint16(offset, 0, true);
+          offset += 2;
+        }
+
+        const blob = new Blob([buffer], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${filename}.stl`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Fichier .STL exporté : ${filename}.stl (${triangles.length} triangles)`);
+      } catch (err) {
+        showToast('Erreur lors de l’export .STL.');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PALETTES 2D (VIPER SOMBRE vs PLAN CLAIR)
+     * =========================================================================
+     */
+    const PALETTE_2D = {
+      dark: {
+        bg: '#07172F',
+        gridMajor: '#143154',
+        gridMinor: '#0D223D',
+        ground: '#E2E8F0',
+        groundHatch: '#38BDF8',
+        text: '#F8FAFC',
+        textMuted: '#94A3B8',
+        labelBg: '#0E223D',
+        labelBorder: '#1B4B66',
+        dimLine: '#94A3B8',
+        dimExt: '#335978',
+        chassisFill: '#10B981',
+        chassisFillOp: '0.12',
+        chassisStroke: '#00D68F',
+        wheelFill: '#0E223D',
+        wheelStroke: '#E2E8F0',
+        wheelInner: '#38BDF8',
+        motorFill: '#1E3A5F',
+        motorStroke: '#94A3B8',
+        servoFill: '#451A03',
+        servoStroke: '#F59E0B',
+        rockerStroke: '#38BDF8',
+        rockerFill: '#0C4A6E',
+        bogieStroke: '#00D68F',
+        bogieFill: '#064E3B',
+        angleColor: '#F43F5E',
+        obstacleStroke: '#FB923C',
+        obstacleFill: '#FB923C'
+      },
+      light: {
+        bg: '#FFFFFF',
+        gridMajor: '#E2E8F0',
+        gridMinor: '#F1F5F9',
+        ground: '#0F172A',
+        groundHatch: '#94A3B8',
+        text: '#0F172A',
+        textMuted: '#475569',
+        labelBg: '#FFFFFF',
+        labelBorder: '#CBD5E1',
+        dimLine: '#334155',
+        dimExt: '#94A3B8',
+        chassisFill: '#E0F2FE',
+        chassisFillOp: '0.55',
+        chassisStroke: '#0284C7',
+        wheelFill: '#E2E8F0',
+        wheelStroke: '#1E293B',
+        wheelInner: '#64748B',
+        motorFill: '#E2E8F0',
+        motorStroke: '#334155',
+        servoFill: '#FEF3C7',
+        servoStroke: '#B45309',
+        rockerStroke: '#1E3A8A',
+        rockerFill: '#DBEAFE',
+        bogieStroke: '#0F766E',
+        bogieFill: '#CCFBF1',
+        angleColor: '#BE123C',
+        obstacleStroke: '#EA580C',
+        obstacleFill: '#F97316'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * ONGLET 1 : PLAN COTÉ 2D (FUSION 360)
+     * =========================================================================
+     */
+    const Tab1 = (() => {
+      let designKey = 'A';
+      let theme = 'dark';
+      let transparent = false;
+      const svg = document.getElementById('t1-svg');
+      const wrap = document.getElementById('t1-svg-wrap');
+
+      const ORIGIN_U = 570;
+      const ORIGIN_V = 425;
+      const toU = (x) => ORIGIN_U + x;
+      const toV = (z) => ORIGIN_V - z;
+
+      function render() {
+        const d = DESIGNS[designKey];
+        const P = d.points;
+        const pal = PALETTE_2D[theme];
+
+        wrap.className = `w-full p-2 sm:p-3 border-b border-[#1B4B66] transition-colors ${
+          transparent ? (theme === 'dark' ? 'bg-checker-dark' : 'bg-checker-light') : (theme === 'dark' ? 'bg-[#07172F]' : 'bg-white')
+        }`;
+
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const defs = svgEl('defs');
+        const mkArrow = (id, color, flip) => {
+          const m = svgEl('marker', {
+            id, viewBox: '0 0 10 6', refX: flip ? '0' : '10', refY: '3',
+            markerWidth: '7', markerHeight: '4.5', orient: 'auto'
+          });
+          m.appendChild(svgEl('path', { d: flip ? 'M 10 0.5 L 0 3 L 10 5.5 Z' : 'M 0 0.5 L 10 3 L 0 5.5 Z', fill: color }));
+          defs.appendChild(m);
+        };
+        mkArrow('t1-ae', pal.dimLine, false);
+        mkArrow('t1-as', pal.dimLine, true);
+        mkArrow('t1-ang-e', pal.angleColor, false);
+        mkArrow('t1-ang-s', pal.angleColor, true);
+
+        const gHatch = svgEl('pattern', { id: 't1-ghatch', width: '12', height: '12', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+        gHatch.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 12, stroke: pal.groundHatch, 'stroke-width': '1', 'stroke-opacity': '0.45' }));
+        defs.appendChild(gHatch);
+
+        const oHatch = svgEl('pattern', { id: 't1-ohatch', width: '10', height: '10', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' });
+        oHatch.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: pal.obstacleFill, 'stroke-width': '1.2', 'stroke-opacity': '0.6' }));
+        defs.appendChild(oHatch);
+
+        svg.appendChild(defs);
+
+        const gGrid = svgEl('g');
+        const gBg = svgEl('g');
+        const gChassis = svgEl('g');
+        const gObs = svgEl('g');
+        const gWheels = svgEl('g');
+        const gBlocks = svgEl('g');
+        const gBars = svgEl('g');
+        const gPivots = svgEl('g');
+        const gAngles = svgEl('g');
+        const gDims = svgEl('g');
+        const gLabels = svgEl('g');
+        [gGrid, gBg, gChassis, gObs, gWheels, gBlocks, gBars, gPivots, gAngles, gDims, gLabels].forEach((g) => svg.appendChild(g));
+
+        if (!transparent) {
+          gGrid.appendChild(svgEl('rect', { x: 0, y: 0, width: 1200, height: 630, fill: pal.bg }));
+          // Grille millimétrée
+          for (let x = -560; x <= 620; x += 10) {
+            const maj = x % 50 === 0;
+            gGrid.appendChild(svgEl('line', { x1: toU(x), y1: 0, x2: toU(x), y2: 630, stroke: maj ? pal.gridMajor : pal.gridMinor, 'stroke-width': maj ? '0.85' : '0.45' }));
+          }
+          for (let z = -200; z <= 420; z += 10) {
+            const maj = z % 50 === 0;
+            gGrid.appendChild(svgEl('line', { x1: 0, y1: toV(z), x2: 1200, y2: toV(z), stroke: maj ? pal.gridMajor : pal.gridMinor, 'stroke-width': maj ? '0.85' : '0.45' }));
+          }
+        }
+
+        function drawLabel(parent, x, z, text, opts = {}) {
+          const { size = 10, color = pal.text, weight = '600', anchor = 'middle', rotate = 0, bg = pal.labelBg, border = 'none' } = opts;
+          const grp = svgEl('g', rotate ? { transform: `translate(${toU(x)},${toV(z)}) rotate(${rotate})` } : { transform: `translate(${toU(x)},${toV(z)})` });
+          const approxW = text.length * (size * 0.61) + 8;
+          const approxH = size + 5;
+          let rx = -approxW / 2;
+          if (anchor === 'start') rx = -4;
+          if (anchor === 'end') rx = -approxW + 4;
+          if (bg !== 'none' && !transparent) {
+            grp.appendChild(svgEl('rect', {
+              x: rx, y: -approxH / 2 - 0.5, width: approxW, height: approxH, rx: 3,
+              fill: bg, 'fill-opacity': '0.93', stroke: border, 'stroke-width': border !== 'none' ? '0.8' : '0'
+            }));
+          }
+          grp.appendChild(svgEl('text', {
+            x: 0, y: size * 0.34, 'text-anchor': anchor,
+            'font-family': FONT_MONO, 'font-size': size, 'font-weight': weight, fill: color
+          }, text));
+          parent.appendChild(grp);
+        }
+
+        const xLeftTire = P.W3.x - 60;
+        const xRightTire = P.W1.x + 60;
+        const obsX1 = xRightTire + 10;
+        const obsX2 = obsX1 + 70;
+
+        // Sol & Garde au sol
+        gBg.appendChild(svgEl('rect', { x: toU(xLeftTire - 45), y: toV(0), width: (obsX2 + 20) - (xLeftTire - 45), height: 14, fill: 'url(#t1-ghatch)' }));
+        gBg.appendChild(svgEl('line', { x1: toU(xLeftTire - 55), y1: toV(0), x2: toU(obsX2 + 25), y2: toV(0), stroke: pal.ground, 'stroke-width': '2' }));
+        gBg.appendChild(svgEl('line', { x1: toU(xLeftTire - 15), y1: toV(d.groundClearance), x2: toU(xRightTire + 5), y2: toV(d.groundClearance), stroke: pal.chassisStroke, 'stroke-width': '1.1', 'stroke-dasharray': '7 4' }));
+
+        drawLabel(gLabels, -540, 404, '← ARRIÈRE (-X)', { size: 10, color: pal.textMuted, weight: '700', anchor: 'start', border: pal.labelBorder });
+        drawLabel(gLabels, 0, 404, d.title.toUpperCase(), { size: 11, color: pal.text, weight: '700', border: pal.chassisStroke });
+        drawLabel(gLabels, 600, 404, 'AVANT (+X) →', { size: 10, color: pal.textMuted, weight: '700', anchor: 'end', border: pal.labelBorder });
+
+        // Obstacle
+        gObs.appendChild(svgEl('rect', {
+          x: toU(obsX1), y: toV(d.obstacleH), width: obsX2 - obsX1, height: d.obstacleH,
+          fill: 'url(#t1-ohatch)', stroke: pal.obstacleStroke, 'stroke-width': '1.6', 'stroke-dasharray': '6 3'
+        }));
+        drawLabel(gLabels, (obsX1 + obsX2) / 2, d.obstacleH + 14, `Marche ${d.obstacleH} mm`, { size: 9.5, color: pal.obstacleStroke, weight: '700', border: pal.obstacleStroke });
+
+        // Châssis + Barre différentielle
+        const ch = d.chassis;
+        gChassis.appendChild(svgEl('rect', {
+          x: toU(ch.xMin), y: toV(ch.zMax), width: ch.length, height: ch.height, rx: 3,
+          fill: pal.chassisFill, 'fill-opacity': pal.chassisFillOp, stroke: pal.chassisStroke, 'stroke-width': '1.4', 'stroke-dasharray': '8 4'
+        }));
+        drawLabel(gChassis, ch.xMin + 8, ch.zMin + 14, `CHÂSSIS (${ch.length} × ${ch.height} mm)`, { size: 9, color: pal.chassisStroke, anchor: 'start', bg: 'none' });
+
+        const diffY = toV(ch.diffZ);
+        gChassis.appendChild(svgEl('rect', { x: toU(-8), y: toV(ch.diffZ), width: 16, height: ch.diffZ - ch.zMax, fill: pal.motorFill, stroke: pal.dimLine, 'stroke-width': '1.1' }));
+        gChassis.appendChild(svgEl('rect', { x: toU(-72), y: diffY - 5, width: 144, height: 10, rx: 3, fill: pal.labelBg, stroke: pal.ground, 'stroke-width': '1.3' }));
+        gChassis.appendChild(svgEl('circle', { cx: toU(0), cy: diffY, r: 3.5, fill: pal.chassisStroke }));
+        drawLabel(gLabels, -82, ch.diffZ, `Barre diff. (Z=${ch.diffZ})`, { size: 9, color: pal.textMuted, anchor: 'end', border: pal.labelBorder });
+
+        // Roues
+        ['W3', 'W2', 'W1'].forEach((id) => {
+          const w = P[id];
+          const cx = toU(w.x), cy = toV(w.z);
+          gWheels.appendChild(svgEl('circle', { cx, cy, r: 60, fill: pal.wheelFill, 'fill-opacity': '0.75', stroke: pal.wheelStroke, 'stroke-width': '2' }));
+          gWheels.appendChild(svgEl('circle', { cx, cy, r: 48, fill: 'none', stroke: pal.wheelInner, 'stroke-width': '1', 'stroke-dasharray': '5 3' }));
+          gWheels.appendChild(svgEl('circle', { cx, cy, r: 32, fill: 'none', stroke: pal.dimExt, 'stroke-width': '1' }));
+          gWheels.appendChild(svgEl('circle', { cx, cy, r: 7, fill: pal.motorFill, stroke: pal.wheelStroke, 'stroke-width': '1.3' }));
+          gWheels.appendChild(svgEl('line', { x1: cx - 65, y1: cy, x2: cx + 65, y2: cy, stroke: pal.dimExt, 'stroke-width': '0.7', 'stroke-dasharray': '10 3 2 3' }));
+          gWheels.appendChild(svgEl('line', { x1: cx, y1: cy - 65, x2: cx, y2: cy + 65, stroke: pal.dimExt, 'stroke-width': '0.7', 'stroke-dasharray': '10 3 2 3' }));
+          drawLabel(gLabels, w.x, 22, id, { size: 10, weight: '700', border: pal.labelBorder });
+        });
+
+        // Colonnes moteur (92) + servo (79)
+        const drawCol = (x, hasServo) => {
+          gBlocks.appendChild(svgEl('rect', { x: toU(x - 13), y: toV(152), width: 26, height: 92, rx: 2, fill: pal.motorFill, 'fill-opacity': '0.9', stroke: pal.motorStroke, 'stroke-width': '1.4' }));
+          drawLabel(gBlocks, x, 106, 'BRAS 92', { size: 7, color: pal.text, weight: '700', rotate: -90, bg: 'none' });
+          if (hasServo) {
+            gBlocks.appendChild(svgEl('rect', { x: toU(x - 11), y: toV(231), width: 22, height: 79, rx: 2, fill: pal.servoFill, 'fill-opacity': '0.92', stroke: pal.servoStroke, 'stroke-width': '1.4' }));
+            drawLabel(gBlocks, x, 191, 'SERVO 79', { size: 7, color: pal.servoStroke, weight: '700', rotate: -90, bg: 'none' });
+          }
+        };
+        drawCol(P.W3.x, true);
+        drawCol(P.W2.x, false);
+        drawCol(P.W1.x, true);
+
+        // Tubes carbone Ø 16
+        d.tubes.forEach((t) => {
+          const p1 = P[t.from], p2 = P[t.to];
+          const dx = p2.x - p1.x, dz = p2.z - p1.z;
+          const len = Math.hypot(dx, dz);
+          let nx = -dz / len, nz = dx / len;
+          if (nz < 0) { nx = -nx; nz = -nz; }
+          const halfT = 8;
+          const pts = [
+            [p1.x + nx * halfT, p1.z + nz * halfT],
+            [p2.x + nx * halfT, p2.z + nz * halfT],
+            [p2.x - nx * halfT, p2.z - nz * halfT],
+            [p1.x - nx * halfT, p1.z - nz * halfT]
+          ].map(([px, pz]) => `${toU(px).toFixed(1)},${toV(pz).toFixed(1)}`).join(' ');
+
+          const strokeC = t.group === 'rocker' ? pal.rockerStroke : pal.bogieStroke;
+          const fillC = t.group === 'rocker' ? pal.rockerFill : pal.bogieFill;
+          gBars.appendChild(svgEl('polygon', { points: pts, fill: fillC, 'fill-opacity': '0.88', stroke: strokeC, 'stroke-width': '1.6' }));
+          gBars.appendChild(svgEl('line', { x1: toU(p1.x), y1: toV(p1.z), x2: toU(p2.x), y2: toV(p2.z), stroke: strokeC, 'stroke-width': '0.8', 'stroke-dasharray': '9 3 2 3' }));
+
+          const mx = (p1.x + p2.x) / 2 + nx * t.labelOffset;
+          const mz = (p1.z + p2.z) / 2 + nz * t.labelOffset;
+          let ang = (-Math.atan2(dz, dx) * 180) / Math.PI;
+          if (ang > 90) ang -= 180;
+          if (ang < -90) ang += 180;
+          drawLabel(gLabels, mx, mz, `${t.id} : ${t.length} mm`, { size: 10, color: strokeC, weight: '700', rotate: ang, border: strokeC });
+        });
+
+        // Pivots
+        const drawPivot = (x, z, r, col) => {
+          const cx = toU(x), cy = toV(z);
+          gPivots.appendChild(svgEl('circle', { cx, cy, r, fill: pal.bg, stroke: col, 'stroke-width': '2' }));
+          gPivots.appendChild(svgEl('circle', { cx, cy, r: r * 0.35, fill: col }));
+        };
+        drawPivot(P.P_main.x, P.P_main.z, 11, pal.rockerStroke);
+        drawPivot(P.P_bogie.x, P.P_bogie.z, 10, pal.bogieStroke);
+        drawPivot(P.S3.x, P.S3.z, 5, pal.rockerStroke);
+        drawPivot(P.S1.x, P.S1.z, 5, pal.bogieStroke);
+        drawPivot(P.M2.x, P.M2.z, 5, pal.bogieStroke);
+
+        // Étiquettes nœuds
+        drawLabel(gLabels, 0, d.key === 'A' ? 350 : 306, `P_main (0, ${P.P_main.z})`, { size: 9.5, color: pal.rockerStroke, weight: '700', border: pal.rockerStroke });
+        drawLabel(gLabels, P.P_bogie.x + 55, d.key === 'A' ? 298 : 284, `P_bogie (+${P.P_bogie.x}, 231)`, { size: 9.5, color: pal.bogieStroke, weight: '700', anchor: 'start', border: pal.bogieStroke });
+        drawLabel(gLabels, P.M2.x - 28, 174, 'M2 (+40, 152)', { size: 9.5, color: pal.bogieStroke, weight: '700', anchor: 'end', border: pal.bogieStroke });
+
+        // Arcs d'angles
+        function drawAngleArc(cx, cz, r, startDeg, endDeg, arrows = true) {
+          const r1 = (startDeg * Math.PI) / 180, r2 = (endDeg * Math.PI) / 180;
+          const x1 = toU(cx + r * Math.cos(r1)), y1 = toV(cz + r * Math.sin(r1));
+          const x2 = toU(cx + r * Math.cos(r2)), y2 = toV(cz + r * Math.sin(r2));
+          let delta = endDeg - startDeg;
+          while (delta < 0) delta += 360;
+          const attrs = {
+            d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${delta > 180 ? 1 : 0} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+            fill: 'none', stroke: pal.angleColor, 'stroke-width': '1.2'
+          };
+          if (arrows) {
+            attrs['marker-start'] = 'url(#t1-ang-s)';
+            attrs['marker-end'] = 'url(#t1-ang-e)';
+          }
+          gAngles.appendChild(svgEl('path', attrs));
+        }
+
+        const angB2 = (Math.atan2(P.M2.z - P.P_bogie.z, P.M2.x - P.P_bogie.x) * 180) / Math.PI + 360;
+        if (!d.angles.isStraightRocker) {
+          const angR2 = (Math.atan2(P.S3.z - P.P_main.z, P.S3.x - P.P_main.x) * 180) / Math.PI + 360;
+          const angR1 = (Math.atan2(P.P_bogie.z - P.P_main.z, P.P_bogie.x - P.P_main.x) * 180) / Math.PI + 360;
+          drawAngleArc(0, P.P_main.z, 32, angR2, angR1);
+          drawLabel(gLabels, 0, P.P_main.z - 45, d.angles.pMainInternal, { size: 10, color: pal.angleColor, weight: '700' });
+          const angR2FromS3 = (Math.atan2(P.P_main.z - P.S3.z, P.P_main.x - P.S3.x) * 180) / Math.PI;
+          drawAngleArc(P.S3.x, P.S3.z, 30, 270, angR2FromS3);
+          drawLabel(gLabels, P.S3.x + 42, P.S3.z - 32, d.angles.s3Internal, { size: 9.5, color: pal.angleColor, weight: '700' });
+        } else {
+          drawAngleArc(0, P.P_main.z, 26, 180, 360);
+          drawLabel(gLabels, 0, P.P_main.z - 40, '180.0° (monobloc)', { size: 9.5, color: pal.angleColor, weight: '700' });
+          drawLabel(gLabels, P.S3.x + 34, P.S3.z - 26, '90.0°', { size: 9.5, color: pal.angleColor, weight: '700' });
+        }
+        drawAngleArc(P.P_bogie.x, P.P_bogie.z, 28, angB2, 360);
+        drawLabel(gLabels, P.P_bogie.x + 18, P.P_bogie.z - 40, d.angles.pBogieInternal, { size: 10, color: pal.angleColor, weight: '700' });
+        const angB2FromM2 = (Math.atan2(P.P_bogie.z - P.M2.z, P.P_bogie.x - P.M2.x) * 180) / Math.PI;
+        drawAngleArc(P.M2.x, P.M2.z, 25, 270, angB2FromM2);
+        drawLabel(gLabels, P.M2.x + 42, P.M2.z - 24, d.angles.m2Internal, { size: 9.5, color: pal.angleColor, weight: '700' });
+        drawLabel(gLabels, P.S1.x - 30, P.S1.z - 26, '90.0°', { size: 9.5, color: pal.angleColor, weight: '700' });
+
+        // Chaînes de cotes H & V
+        const drawHDim = (x1, x2, zDim, zRef1, zRef2, text) => {
+          const u1 = toU(x1), u2 = toU(x2), v = toV(zDim);
+          const ov = zDim < Math.min(zRef1, zRef2) ? -6 : 6;
+          gDims.appendChild(svgEl('line', { x1: u1, y1: toV(zRef1), x2: u1, y2: toV(zDim + ov), stroke: pal.dimExt, 'stroke-width': '0.75' }));
+          gDims.appendChild(svgEl('line', { x1: u2, y1: toV(zRef2), x2: u2, y2: toV(zDim + ov), stroke: pal.dimExt, 'stroke-width': '0.75' }));
+          gDims.appendChild(svgEl('line', { x1: u1, y1: v, x2: u2, y2: v, stroke: pal.dimLine, 'stroke-width': '0.95', 'marker-start': 'url(#t1-as)', 'marker-end': 'url(#t1-ae)' }));
+          drawLabel(gLabels, (x1 + x2) / 2, zDim, text, { size: 10, color: pal.text });
+        };
+
+        const drawVDim = (z1, z2, xDim, xRef1, xRef2, text, rot = true) => {
+          const u = toU(xDim), v1 = toV(z1), v2 = toV(z2);
+          const ov = xDim < Math.min(xRef1, xRef2) ? -6 : 6;
+          gDims.appendChild(svgEl('line', { x1: toU(xRef1), y1: v1, x2: toU(xDim + ov), y2: v1, stroke: pal.dimExt, 'stroke-width': '0.75' }));
+          gDims.appendChild(svgEl('line', { x1: toU(xRef2), y1: v2, x2: toU(xDim + ov), y2: v2, stroke: pal.dimExt, 'stroke-width': '0.75' }));
+          gDims.appendChild(svgEl('line', { x1: u, y1: v1, x2: u, y2: v2, stroke: pal.dimLine, 'stroke-width': '0.95', 'marker-start': 'url(#t1-as)', 'marker-end': 'url(#t1-ae)' }));
+          drawLabel(gLabels, xDim, (z1 + z2) / 2, text, { size: 9.5, color: pal.text, rotate: rot ? -90 : 0 });
+        };
+
+        drawHDim(P.W3.x, 0, -42, 0, P.P_main.z - 12, String(Math.abs(P.W3.x)));
+        drawHDim(P.W2.x, P.P_bogie.x, -42, 0, P.P_bogie.z - 12, String(P.P_bogie.x - P.W2.x));
+        drawHDim(P.P_bogie.x, P.W1.x, -42, P.P_bogie.z - 12, 0, String(P.W1.x - P.P_bogie.x));
+        drawHDim(P.W3.x, P.W2.x, -82, -48, -48, `${d.wheelbaseRear} (AR)`);
+        drawHDim(P.W2.x, P.W1.x, -82, -48, -48, `${d.wheelbaseBogie} (Bogie)`);
+        drawHDim(P.W3.x, P.W1.x, -122, -88, -88, `${d.wheelbaseTotal} (Empattement)`);
+        drawHDim(xLeftTire, xRightTire, -162, 56, 56, `${d.overallLength} (Hors-tout)`);
+        drawHDim(ch.xMin, ch.xMax, 376, ch.zMax + 4, ch.zMax + 4, `${ch.length} (Châssis)`);
+
+        const xR1 = obsX2 + 32, xR2 = obsX2 + 80, xR3 = obsX2 + 128;
+        drawVDim(0, 60, xR1, obsX2 + 4, P.W1.x + 12, 'R60', false);
+        drawVDim(60, 152, xR1, P.W1.x + 12, P.W1.x + 14, '92 (Bras)');
+        drawVDim(152, 231, xR1, P.W1.x + 14, P.W1.x + 12, '79 (Servo)');
+        drawVDim(0, 152, xR2, xR1 + 4, P.W1.x + 14, '152 (M1/M2)');
+        drawVDim(0, 231, xR3, xR2 + 4, P.W1.x + 12, '231 (S1/Bogie)');
+
+        const xL1 = xLeftTire - 42, xL2 = xLeftTire - 94;
+        drawVDim(0, d.groundClearance, xL1, xLeftTire - 4, ch.xMin - 4, `${d.groundClearance} (Garde)`);
+        drawVDim(d.groundClearance, ch.zMax, xL1, ch.xMin - 4, ch.xMin - 4, '150 (Châssis)');
+        drawVDim(0, P.P_main.z, xL2, xL1 - 4, -12, `${P.P_main.z} (P_main)`);
+
+        // Mise à jour Cartouche HTML
+        document.getElementById('t1-title').textContent = d.title;
+        document.getElementById('t1-subtitle').textContent = d.subtitle;
+        document.getElementById('t1-tube-badge').textContent = d.tubeNote;
+
+        document.getElementById('t1-tbody-tubes').innerHTML = d.tubes.map((t) => `
+          <tr>
+            <td class="py-1.5 px-2 font-bold ${t.group === 'rocker' ? 'text-sky-400' : 'text-[#00D68F]'}">${t.id}</td>
+            <td class="py-1.5 px-2">${t.from} &rarr; ${t.to}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-white">${t.length}</td>
+            <td class="py-1.5 px-2 text-right">${t.slope}</td>
+            <td class="py-1.5 px-2 text-slate-300">${t.angles}</td>
+          </tr>
+        `).join('');
+
+        const cKeys = ['W1', 'M1', 'S1', 'W2', 'M2', 'W3', 'M3', 'S3', 'P_bogie', 'P_main'];
+        document.getElementById('t1-tbody-coords').innerHTML = cKeys.map((k) => {
+          const pt = P[k];
+          return `
+            <tr>
+              <td class="py-1 px-2 font-bold text-white">${k}</td>
+              <td class="py-1 px-2 text-right">${pt.x > 0 ? '+' + pt.x : pt.x}</td>
+              <td class="py-1 px-2 text-right">${pt.z}</td>
+              <td class="py-1 px-2 text-[10.5px] text-slate-400">${pt.role}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('t1-specs').innerHTML = `
+          <div class="p-2.5"><span class="block text-[10px] text-slate-400 uppercase">Obstacle</span><span class="font-bold text-orange-400">${d.obstacleH} mm</span></div>
+          <div class="p-2.5"><span class="block text-[10px] text-slate-400 uppercase">Garde au sol</span><span class="font-bold text-white">${d.groundClearance} mm</span></div>
+          <div class="p-2.5"><span class="block text-[10px] text-slate-400 uppercase">Empattement</span><span class="font-bold text-white">${d.wheelbaseTotal} mm</span></div>
+          <div class="p-2.5"><span class="block text-[10px] text-slate-400 uppercase">Voie</span><span class="font-bold text-white">${d.track} mm</span></div>
+        `;
+
+        // Boutons actifs
+        const on = 'px-3 py-1.5 rounded-md text-xs font-semibold font-mono-tech bg-[#10B981] text-[#07172F] transition';
+        const off = 'px-3 py-1.5 rounded-md text-xs font-semibold font-mono-tech text-slate-300 hover:text-white transition';
+        document.getElementById('t1-sub-A').className = designKey === 'A' ? on : off;
+        document.getElementById('t1-sub-B').className = designKey === 'B' ? on : off;
+
+        const tOn = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1B4B66] text-[#00D68F] transition';
+        const tOff = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition';
+        document.getElementById('t1-theme-dark').className = theme === 'dark' ? tOn : tOff;
+        document.getElementById('t1-theme-light').className = theme === 'light' ? tOn : tOff;
+      }
+
+      document.getElementById('t1-sub-A').addEventListener('click', () => { designKey = 'A'; render(); });
+      document.getElementById('t1-sub-B').addEventListener('click', () => { designKey = 'B'; render(); });
+      document.getElementById('t1-theme-dark').addEventListener('click', () => { theme = 'dark'; render(); });
+      document.getElementById('t1-theme-light').addEventListener('click', () => { theme = 'light'; render(); });
+      document.getElementById('t1-transparent').addEventListener('change', (e) => { transparent = e.target.checked; render(); });
+      document.getElementById('t1-export-svg').addEventListener('click', () => downloadSVGNode(svg, `${DESIGNS[designKey].fileBase}_plan2D_${theme}`));
+      document.getElementById('t1-export-png').addEventListener('click', () => downloadSVGAsPNG(svg, 1200, 630, `${DESIGNS[designKey].fileBase}_plan2D_${theme}`, transparent, PALETTE_2D[theme].bg, 3));
+
+      render();
+      return { render };
+    })();
+
+    /**
+     * =========================================================================
+     * ONGLET 2 : SCHÉMAS SLIDES 2D (PROFIL + DESSUS ALIGNÉS 1:1)
+     * =========================================================================
+     */
+    const Tab2 = (() => {
+      let viewMode = 'A'; // 'A' | 'B' | 'both'
+      let theme = 'dark';
+      let transparent = false;
+
+      const VB_W = 1140, VB_H = 1170;
+      const ORIGIN_U = 540, V_GROUND = 425, V_TOP = 865;
+      const toU = (x) => ORIGIN_U + x;
+      const toVz = (z) => V_GROUND - z;
+      const toVy = (y) => V_TOP + y;
+
+      function buildSlideSVG(d, isTransp) {
+        const pal = PALETTE_2D[theme];
+        const uid = `${d.key}_${theme}`;
+        const P = d.points;
+        const ch = d.chassis;
+        const halfTrack = d.track / 2;
+        const halfW = d.overallWidth / 2;
+        const halfChW = ch.width / 2;
+        const xLeftTire = P.W3.x - 60;
+        const xRightTire = P.W1.x + 60;
+        const obsX1 = xRightTire + 14;
+        const obsX2 = obsX1 + 78;
+
+        const svg = svgEl('svg', {
+          xmlns: SVG_NS, viewBox: `0 0 ${VB_W} ${VB_H}`, width: VB_W, height: VB_H,
+          style: `width:100%;height:auto;display:block;font-family:${FONT_UI};`
+        });
+
+        const defs = svgEl('defs');
+        const mkA = (id, col, flip) => {
+          const m = svgEl('marker', { id, viewBox: '0 0 10 6', refX: flip ? '1' : '9', refY: '3', markerWidth: '6.5', markerHeight: '4.5', orient: 'auto' });
+          m.appendChild(svgEl('path', { d: flip ? 'M 10 0.8 L 0.5 3 L 10 5.2 Z' : 'M 0 0.8 L 9.5 3 L 0 5.2 Z', fill: col }));
+          defs.appendChild(m);
+        };
+        mkA(`t2-ae-${uid}`, pal.dimLine, false);
+        mkA(`t2-as-${uid}`, pal.dimLine, true);
+        mkA(`t2-oe-${uid}`, pal.obstacleStroke, false);
+        mkA(`t2-os-${uid}`, pal.obstacleStroke, true);
+
+        const oPat = svgEl('pattern', { id: `t2-oh-${uid}`, width: '10', height: '10', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' });
+        oPat.appendChild(svgEl('rect', { width: 10, height: 10, fill: pal.obstacleFill, 'fill-opacity': '0.18' }));
+        oPat.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: pal.obstacleStroke, 'stroke-width': '1.5', 'stroke-opacity': '0.7' }));
+        defs.appendChild(oPat);
+        svg.appendChild(defs);
+
+        if (!isTransp) {
+          svg.appendChild(svgEl('rect', { x: 0, y: 0, width: VB_W, height: VB_H, fill: pal.bg }));
+        }
+
+        const gProj = svgEl('g'), gProf = svgEl('g'), gTop = svgEl('g'), gDims = svgEl('g'), gTxt = svgEl('g');
+        [gProj, gProf, gTop, gDims, gTxt].forEach((g) => svg.appendChild(g));
+
+        function drawTxt(parent, u, v, str, opts = {}) {
+          const { size = 13.5, weight = '600', color = pal.text, anchor = 'middle', rotate = 0, pill = false } = opts;
+          const grp = svgEl('g', rotate ? { transform: `translate(${u},${v}) rotate(${rotate})` } : { transform: `translate(${u},${v})` });
+          if (pill && !isTransp) {
+            const w = str.length * (size * 0.56) + 12, h = size + 6;
+            let rx = -w / 2;
+            if (anchor === 'start') rx = -6;
+            if (anchor === 'end') rx = -w + 6;
+            grp.appendChild(svgEl('rect', { x: rx, y: -h / 2 - 0.5, width: w, height: h, rx: 4, fill: pal.bg, 'fill-opacity': '0.92' }));
+          }
+          grp.appendChild(svgEl('text', { x: 0, y: size * 0.35, 'text-anchor': anchor, 'font-family': FONT_UI, 'font-size': size, 'font-weight': weight, fill: color }, str));
+          parent.appendChild(grp);
+        }
+
+        function drawHDim(u1, u2, vDim, vRef1, vRef2, label, opts = {}) {
+          const { size = 13, bold = false, offset = -9 } = opts;
+          const dir = vDim > Math.max(vRef1, vRef2) ? 6 : -6;
+          gDims.appendChild(svgEl('line', { x1: u1, y1: vRef1, x2: u1, y2: vDim + dir, stroke: pal.dimExt, 'stroke-width': '1' }));
+          gDims.appendChild(svgEl('line', { x1: u2, y1: vRef2, x2: u2, y2: vDim + dir, stroke: pal.dimExt, 'stroke-width': '1' }));
+          gDims.appendChild(svgEl('line', { x1: u1, y1: vDim, x2: u2, y2: vDim, stroke: pal.dimLine, 'stroke-width': '1.25', 'marker-start': `url(#t2-as-${uid})`, 'marker-end': `url(#t2-ae-${uid})` }));
+          drawTxt(gTxt, (u1 + u2) / 2, vDim + offset, label, { size, weight: bold ? '700' : '600', pill: true });
+        }
+
+        function drawVDim(v1, v2, uDim, uRef1, uRef2, label, opts = {}) {
+          const { size = 13, bold = false, rot = -90, offU = -11, coral = false, color = pal.text } = opts;
+          const dir = uDim > Math.max(uRef1, uRef2) ? 6 : -6;
+          gDims.appendChild(svgEl('line', { x1: uRef1, y1: v1, x2: uDim + dir, y2: v1, stroke: coral ? pal.obstacleStroke : pal.dimExt, 'stroke-width': '1', 'stroke-opacity': '0.7' }));
+          gDims.appendChild(svgEl('line', { x1: uRef2, y1: v2, x2: uDim + dir, y2: v2, stroke: coral ? pal.obstacleStroke : pal.dimExt, 'stroke-width': '1', 'stroke-opacity': '0.7' }));
+          gDims.appendChild(svgEl('line', {
+            x1: uDim, y1: v1, x2: uDim, y2: v2, stroke: coral ? pal.obstacleStroke : pal.dimLine, 'stroke-width': '1.25',
+            'marker-start': coral ? `url(#t2-os-${uid})` : `url(#t2-as-${uid})`,
+            'marker-end': coral ? `url(#t2-oe-${uid})` : `url(#t2-ae-${uid})`
+          }));
+          drawTxt(gTxt, uDim + offU, (v1 + v2) / 2, label, {
+            size, weight: bold ? '700' : '600', color: coral ? pal.obstacleStroke : color,
+            rotate: rot, anchor: rot === 0 ? (offU > 0 ? 'start' : 'end') : 'middle', pill: true
+          });
+        }
+
+        // Titre & repères de vues
+        drawTxt(gTxt, 36, 32, d.title, { size: 19, weight: '700', color: pal.chassisStroke, anchor: 'start' });
+        drawTxt(gTxt, VB_W - 36, 32, 'Cotes en mm · Échelle 1:1', { size: 12, color: pal.textMuted, anchor: 'end' });
+        drawTxt(gTxt, 36, 66, 'VUE DE PROFIL', { size: 11, weight: '700', color: pal.textMuted, anchor: 'start' });
+        drawTxt(gTxt, 36, 598, 'VUE DE DESSUS', { size: 11, weight: '700', color: pal.textMuted, anchor: 'start' });
+
+        // Lignes de rappel orthographiques
+        [P.W3.x, P.W2.x, P.W1.x, 0].forEach((xv) => {
+          gProj.appendChild(svgEl('line', { x1: toU(xv), y1: toVz(60), x2: toU(xv), y2: toVy(halfW + 8), stroke: pal.dimExt, 'stroke-width': '0.9', 'stroke-dasharray': '5 5', 'stroke-opacity': '0.55' }));
+        });
+
+        // --- VUE DE PROFIL ---
+        gProf.appendChild(svgEl('line', { x1: toU(xLeftTire - 50), y1: toVz(0), x2: toU(obsX2 + 30), y2: toVz(0), stroke: pal.ground, 'stroke-width': '2' }));
+        gProf.appendChild(svgEl('rect', { x: toU(obsX1), y: toVz(d.obstacleH), width: obsX2 - obsX1, height: d.obstacleH, rx: 2, fill: `url(#t2-oh-${uid})`, stroke: pal.obstacleStroke, 'stroke-width': '1.8' }));
+        gProf.appendChild(svgEl('rect', { x: toU(ch.xMin), y: toVz(ch.zMax), width: ch.length, height: ch.height, rx: 6, fill: pal.chassisFill, 'fill-opacity': pal.chassisFillOp, stroke: pal.chassisStroke, 'stroke-width': '2' }));
+        drawTxt(gProf, toU((ch.xMin + ch.xMax) / 2), toVz(ch.zMin + 28), `Châssis ${ch.length} × ${ch.height}`, { size: 12, color: pal.chassisStroke });
+
+        // Différentiel
+        gProf.appendChild(svgEl('rect', { x: toU(-8), y: toVz(ch.diffZ), width: 16, height: ch.diffZ - ch.zMax, fill: pal.motorFill, stroke: pal.dimLine, 'stroke-width': '1.2' }));
+        gProf.appendChild(svgEl('rect', { x: toU(-65), y: toVz(ch.diffZ) - 5, width: 130, height: 10, rx: 4, fill: pal.labelBg, stroke: pal.ground, 'stroke-width': '1.5' }));
+
+        // Roues
+        ['W3', 'W2', 'W1'].forEach((k) => {
+          const w = P[k];
+          gProf.appendChild(svgEl('circle', { cx: toU(w.x), cy: toVz(w.z), r: 60, fill: pal.wheelFill, stroke: pal.wheelStroke, 'stroke-width': '2.4' }));
+          gProf.appendChild(svgEl('circle', { cx: toU(w.x), cy: toVz(w.z), r: 42, fill: pal.bg, stroke: pal.wheelInner, 'stroke-width': '1.2' }));
+          gProf.appendChild(svgEl('circle', { cx: toU(w.x), cy: toVz(w.z), r: 9, fill: pal.motorFill, stroke: pal.wheelStroke, 'stroke-width': '1.4' }));
+        });
+
+        // Colonnes moteur/servo
+        [[P.W3.x, true], [P.W2.x, false], [P.W1.x, true]].forEach(([x, s]) => {
+          gProf.appendChild(svgEl('rect', { x: toU(x - 11), y: toVz(152), width: 22, height: 92, rx: 3, fill: pal.motorFill, stroke: pal.motorStroke, 'stroke-width': '1.5' }));
+          if (s) gProf.appendChild(svgEl('rect', { x: toU(x - 10), y: toVz(231), width: 20, height: 79, rx: 3, fill: pal.servoFill, stroke: pal.servoStroke, 'stroke-width': '1.5' }));
+        });
+
+        // Tubes épurés
+        const drawT = (p1, p2, col) => {
+          gProf.appendChild(svgEl('line', { x1: toU(p1.x), y1: toVz(p1.z), x2: toU(p2.x), y2: toVz(p2.z), stroke: col, 'stroke-width': '11', 'stroke-linecap': 'round' }));
+        };
+        drawT(P.S3, P.P_main, pal.rockerStroke);
+        drawT(P.P_main, P.P_bogie, pal.rockerStroke);
+        drawT(P.P_bogie, P.S1, pal.bogieStroke);
+        drawT(P.P_bogie, P.M2, pal.bogieStroke);
+
+        // Pivots
+        gProf.appendChild(svgEl('circle', { cx: toU(P.P_main.x), cy: toVz(P.P_main.z), r: 10, fill: pal.bg, stroke: pal.rockerStroke, 'stroke-width': '2.5' }));
+        gProf.appendChild(svgEl('circle', { cx: toU(P.P_main.x), cy: toVz(P.P_main.z), r: 4, fill: pal.rockerStroke }));
+        drawTxt(gTxt, toU(P.P_main.x) + 14, toVz(P.P_main.z) + 18, `Pivot rocker (Z = ${P.P_main.z})`, { size: 11.5, weight: '700', color: pal.rockerStroke, anchor: 'start', pill: true });
+        gProf.appendChild(svgEl('circle', { cx: toU(P.P_bogie.x), cy: toVz(P.P_bogie.z), r: 7, fill: pal.bg, stroke: pal.bogieStroke, 'stroke-width': '2' }));
+
+        // Cotes Profil
+        const vCh1 = toVz(ch.zMax) - 42, vCh2 = toVz(ch.zMax) - 72;
+        drawHDim(toU(ch.xMin), toU(0), vCh1, toVz(ch.zMax), toVz(P.P_main.z + 12), `${ch.pMainFromRear}`, { size: 12 });
+        drawHDim(toU(0), toU(ch.xMax), vCh1, toVz(P.P_main.z + 12), toVz(ch.zMax), `${ch.pMainFromFront}`, { size: 12 });
+        drawHDim(toU(ch.xMin), toU(ch.xMax), vCh2, vCh1 - 4, vCh1 - 4, `Châssis ${ch.length}`, { size: 12.5, bold: true });
+
+        drawHDim(toU(P.W3.x), toU(P.W2.x), V_GROUND + 34, V_GROUND + 4, V_GROUND + 4, `${d.wheelbaseRear}`, { size: 12.5 });
+        drawHDim(toU(P.W2.x), toU(P.W1.x), V_GROUND + 34, V_GROUND + 4, V_GROUND + 4, `${d.wheelbaseBogie}`, { size: 12.5 });
+        drawHDim(toU(P.W3.x), toU(P.W1.x), V_GROUND + 68, V_GROUND + 38, V_GROUND + 38, `Empattement ${d.wheelbaseTotal}`, { size: 13, bold: true });
+        drawHDim(toU(xLeftTire), toU(xRightTire), V_GROUND + 102, V_GROUND - 45, V_GROUND - 45, `Hors-tout ${d.overallLength}`, { size: 13.5, bold: true });
+
+        const uL1 = toU(xLeftTire) - 44, uL2 = toU(xLeftTire) - 96;
+        drawVDim(toVz(0), toVz(d.groundClearance), uL1, toU(xLeftTire - 6), toU(ch.xMin - 4), `Garde ${d.groundClearance}`, { size: 12 });
+        drawVDim(toVz(d.groundClearance), toVz(ch.zMax), uL1, toU(ch.xMin - 4), toU(ch.xMin - 4), `H ${ch.height}`, { size: 12 });
+        drawVDim(toVz(0), toVz(P.P_main.z), uL2, uL1 - 4, toU(P.P_main.x - 12), `Pivot Z = ${P.P_main.z}`, { size: 12, color: pal.rockerStroke });
+        drawVDim(toVz(0), toVz(d.obstacleH), toU(obsX2) + 34, toU(obsX2 + 4), toU(obsX2 + 4), `Obstacle ${d.obstacleH} mm`, { size: 13, coral: true, bold: true, rot: 0, offU: 12 });
+
+        // --- VUE DE DESSUS ---
+        gTop.appendChild(svgEl('line', { x1: toU(xLeftTire - 25), y1: toVy(0), x2: toU(xRightTire + 25), y2: toVy(0), stroke: pal.dimExt, 'stroke-width': '1', 'stroke-dasharray': '10 4 2 4' }));
+        gTop.appendChild(svgEl('rect', { x: toU(ch.xMin), y: toVy(-halfChW), width: ch.length, height: ch.width, rx: 8, fill: pal.chassisFill, 'fill-opacity': pal.chassisFillOp, stroke: pal.chassisStroke, 'stroke-width': '2' }));
+
+        [-1, 1].forEach((side) => {
+          const yW = side * halfTrack;
+          const yArm = side * (halfChW + (halfTrack - halfChW) * 0.55);
+          gTop.appendChild(svgEl('line', { x1: toU(0), y1: toVy(side * halfChW), x2: toU(0), y2: toVy(yArm), stroke: pal.rockerStroke, 'stroke-width': '8', 'stroke-linecap': 'round' }));
+          gTop.appendChild(svgEl('line', { x1: toU(P.W3.x), y1: toVy(yArm), x2: toU(P.P_bogie.x), y2: toVy(yArm), stroke: pal.rockerStroke, 'stroke-width': '7', 'stroke-linecap': 'round' }));
+          gTop.appendChild(svgEl('line', { x1: toU(P.W2.x), y1: toVy(yArm), x2: toU(P.W1.x), y2: toVy(yArm), stroke: pal.bogieStroke, 'stroke-width': '6.5', 'stroke-linecap': 'round' }));
+          [P.W3.x, P.W2.x, P.W1.x].forEach((wx, idx) => {
+            gTop.appendChild(svgEl('line', { x1: toU(wx), y1: toVy(yArm), x2: toU(wx), y2: toVy(yW), stroke: idx === 0 ? pal.rockerStroke : pal.bogieStroke, 'stroke-width': '6', 'stroke-linecap': 'round' }));
+          });
+        });
+
+        // Barre différentielle dessus
+        const dHalf = halfChW - 18;
+        gTop.appendChild(svgEl('line', { x1: toU(0), y1: toVy(-dHalf), x2: toU(0), y2: toVy(dHalf), stroke: pal.ground, 'stroke-width': '6', 'stroke-linecap': 'round' }));
+        gTop.appendChild(svgEl('circle', { cx: toU(0), cy: toVy(0), r: 6.5, fill: pal.chassisStroke }));
+
+        // 6 Roues dessus (120 × 60 mm)
+        [-1, 1].forEach((side) => {
+          const yc = side * halfTrack;
+          [{ x: P.W3.x, s: true }, { x: P.W2.x, s: false }, { x: P.W1.x, s: true }].forEach((w) => {
+            const rx = toU(w.x - 60), ry = toVy(yc - d.wheelWidth / 2);
+            gTop.appendChild(svgEl('rect', { x: rx, y: ry, width: 120, height: d.wheelWidth, rx: 10, fill: pal.wheelFill, stroke: pal.wheelStroke, 'stroke-width': '2.2' }));
+            for (let tx = 18; tx <= 102; tx += 14) {
+              gTop.appendChild(svgEl('line', { x1: rx + tx, y1: ry + 5, x2: rx + tx, y2: ry + d.wheelWidth - 5, stroke: pal.dimExt, 'stroke-width': '1.2' }));
+            }
+            if (w.s) {
+              gTop.appendChild(svgEl('circle', { cx: toU(w.x), cy: toVy(yc), r: 6, fill: pal.servoFill, stroke: pal.servoStroke, 'stroke-width': '1.6' }));
+            }
+          });
+        });
+
+        // Cotes Dessus
+        const uR1 = toU(xRightTire) + 38, uR2 = toU(xRightTire) + 88, uR3 = toU(xRightTire) + 138;
+        drawVDim(toVy(-halfW), toVy(-halfW + d.wheelWidth), uR1, toU(xRightTire + 4), toU(xRightTire + 4), `Roue ${d.wheelWidth}`, { size: 11.5, rot: 0, offU: 8 });
+        drawVDim(toVy(-halfChW), toVy(halfChW), uR1, toU(ch.xMax + 4), toU(ch.xMax + 4), `Châssis ${ch.width}`, { size: 12, color: pal.chassisStroke });
+        drawVDim(toVy(-halfTrack), toVy(halfTrack), uR2, toU(P.W1.x + 62), toU(P.W1.x + 62), `Voie ${d.track}`, { size: 13, bold: true });
+        drawVDim(toVy(-halfW), toVy(halfW), uR3, toU(xRightTire + 4), toU(xRightTire + 4), `Hors-tout ${d.overallWidth}`, { size: 13.5, bold: true });
+
+        return svg;
+      }
+
+      function createCard(d) {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col gap-3';
+        const box = document.createElement('div');
+        box.className = `rounded-2xl border border-[#1B4B66] overflow-hidden p-2 sm:p-3 shadow-xl ${
+          transparent ? (theme === 'dark' ? 'bg-checker-dark' : 'bg-checker-light') : (theme === 'dark' ? 'bg-[#07172F]' : 'bg-white')
+        }`;
+        box.appendChild(buildSlideSVG(d, transparent));
+        wrap.appendChild(box);
+
+        const kpis = document.createElement('div');
+        kpis.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+        const list = [
+          { l: 'Hors-tout (L × l × H)', v: `${d.overallLength} × ${d.overallWidth} × ${d.overallHeight} mm` },
+          { l: 'Empattement', v: `${d.wheelbaseTotal} mm` },
+          { l: 'Largeur de voie', v: `${d.track} mm` },
+          { l: 'Garde au sol / Obst.', v: `${d.groundClearance} / ${d.obstacleH} mm` }
+        ];
+        kpis.innerHTML = list.map((it) => `
+          <div class="rounded-xl bg-[#0E223D] border border-[#1B4B66] px-3 py-2">
+            <span class="block text-[10px] text-slate-400 uppercase font-mono-tech">${it.l}</span>
+            <span class="text-xs sm:text-sm font-bold text-[#00D68F] font-mono-tech">${it.v}</span>
+          </div>
+        `).join('');
+        wrap.appendChild(kpis);
+        return wrap;
+      }
+
+      function render() {
+        const stage = document.getElementById('t2-stage');
+        stage.innerHTML = '';
+        if (viewMode === 'both') {
+          stage.className = 'w-full grid grid-cols-1 lg:grid-cols-2 gap-5 mx-auto';
+          stage.appendChild(createCard(DESIGNS.A));
+          stage.appendChild(createCard(DESIGNS.B));
+        } else {
+          stage.className = 'w-full max-w-[1040px] grid grid-cols-1 gap-5 mx-auto';
+          stage.appendChild(createCard(DESIGNS[viewMode]));
+        }
+
+        const on = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#10B981] text-[#07172F] transition';
+        const off = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('t2-sub-A').className = viewMode === 'A' ? on : off;
+        document.getElementById('t2-sub-B').className = viewMode === 'B' ? on : off;
+        document.getElementById('t2-sub-both').className = viewMode === 'both' ? on : off;
+
+        const tOn = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1B4B66] text-[#00D68F] transition';
+        const tOff = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition';
+        document.getElementById('t2-theme-dark').className = theme === 'dark' ? tOn : tOff;
+        document.getElementById('t2-theme-light').className = theme === 'light' ? tOn : tOff;
+      }
+
+      function getExportBundle() {
+        if (viewMode !== 'both') {
+          return { node: buildSlideSVG(DESIGNS[viewMode], transparent), w: VB_W, h: VB_H, name: `${DESIGNS[viewMode].fileBase}_slides2D_${theme}` };
+        }
+        const gap = 40, totalW = VB_W * 2 + gap;
+        const comb = svgEl('svg', { xmlns: SVG_NS, viewBox: `0 0 ${totalW} ${VB_H}`, width: totalW, height: VB_H });
+        if (!transparent) comb.appendChild(svgEl('rect', { x: 0, y: 0, width: totalW, height: VB_H, fill: PALETTE_2D[theme].bg }));
+        const sA = buildSlideSVG(DESIGNS.A, true); sA.setAttribute('x', '0'); sA.setAttribute('y', '0'); comb.appendChild(sA);
+        comb.appendChild(svgEl('line', { x1: VB_W + gap / 2, y1: 24, x2: VB_W + gap / 2, y2: VB_H - 24, stroke: PALETTE_2D[theme].dimExt, 'stroke-width': '1.5' }));
+        const sB = buildSlideSVG(DESIGNS.B, true); sB.setAttribute('x', String(VB_W + gap)); sB.setAttribute('y', '0'); comb.appendChild(sB);
+        return { node: comb, w: totalW, h: VB_H, name: `viper_comparatif_A_vs_B_slides2D_${theme}` };
+      }
+
+      document.getElementById('t2-sub-A').addEventListener('click', () => { viewMode = 'A'; render(); });
+      document.getElementById('t2-sub-B').addEventListener('click', () => { viewMode = 'B'; render(); });
+      document.getElementById('t2-sub-both').addEventListener('click', () => { viewMode = 'both'; render(); });
+      document.getElementById('t2-theme-dark').addEventListener('click', () => { theme = 'dark'; render(); });
+      document.getElementById('t2-theme-light').addEventListener('click', () => { theme = 'light'; render(); });
+      document.getElementById('t2-transparent').addEventListener('change', (e) => { transparent = e.target.checked; render(); });
+      document.getElementById('t2-export-svg').addEventListener('click', () => { const b = getExportBundle(); downloadSVGNode(b.node, b.name); });
+      document.getElementById('t2-export-png').addEventListener('click', () => { const b = getExportBundle(); downloadSVGAsPNG(b.node, b.w, b.h, b.name, transparent, PALETTE_2D[theme].bg, 3); });
+
+      render();
+      return { render };
+    })();
+
+    /**
+     * =========================================================================
+     * ONGLET 3 : ROCKER-BOGIE 3D (THREE.JS r128 — INITIALISATION PARESSEUSE)
+     * =========================================================================
+     */
+    const Tab3 = (() => {
+      let initialized = false;
+      let isActive = false;
+      let rafId = null;
+
+      let scene, renderer, perspCam, orthoCam, activeCam, controls;
+      let assemblyA, assemblyB, gridHelper, shadowPlane;
+      const allEdges = [];
+      const allLugs = [];
+      const orthoFrustum = 780;
+
+      let currentMode = 'A';
+      let currentPreset = 'isoFront';
+      let isOrtho = false;
+      let showEdges = true, showLugs = true, showObstacle = true, transparentPNG = false;
+
+      const viewport = document.getElementById('t3-viewport');
+
+      function init() {
+        if (initialized) return;
+        initialized = true;
+
+        scene = new THREE.Scene();
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        viewport.appendChild(renderer.domElement);
+
+        const w = viewport.clientWidth || window.innerWidth;
+        const h = viewport.clientHeight || window.innerHeight;
+        const asp = w / h;
+
+        perspCam = new THREE.PerspectiveCamera(32, asp, 10, 12000);
+        orthoCam = new THREE.OrthographicCamera((-orthoFrustum * asp) / 2, (orthoFrustum * asp) / 2, orthoFrustum / 2, -orthoFrustum / 2, -5000, 12000);
+        activeCam = perspCam;
+
+        controls = new THREE.OrbitControls(activeCam, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.maxPolarAngle = Math.PI / 2 - 0.015;
+        controls.minDistance = 260;
+        controls.maxDistance = 4200;
+
+        // Éclairage studio CAO
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.0);
+        hemi.position.set(0, 1200, 0);
+        scene.add(hemi);
+
+        const key = new THREE.DirectionalLight(0xffffff, 1.25);
+        key.position.set(850, 1450, 950);
+        key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048);
+        key.shadow.camera.near = 200;
+        key.shadow.camera.far = 3600;
+        const dS = 1150;
+        key.shadow.camera.left = -dS; key.shadow.camera.right = dS;
+        key.shadow.camera.top = dS; key.shadow.camera.bottom = -dS;
+        key.shadow.bias = -0.0004;
+        scene.add(key);
+
+        const fill = new THREE.DirectionalLight(0x94a3b8, 0.55);
+        fill.position.set(-900, 700, -650);
+        scene.add(fill);
+
+        shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.ShadowMaterial({ opacity: 0.25 }));
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.receiveShadow = true;
+        shadowPlane.userData.excludeSTL = true;
+        scene.add(shadowPlane);
+
+        gridHelper = new THREE.GridHelper(2400, 48, 0x10b981, 0x1b4b66);
+        gridHelper.position.y = 0.2;
+        gridHelper.material.opacity = 0.55;
+        gridHelper.material.transparent = true;
+        scene.add(gridHelper);
+
+        const MATS = {
+          chassis: new THREE.MeshStandardMaterial({ color: 0xcfd6de, metalness: 0.28, roughness: 0.42 }),
+          chassisLid: new THREE.MeshStandardMaterial({ color: 0x0e223d, metalness: 0.2, roughness: 0.5 }),
+          carbon: new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.2, roughness: 0.5 }),
+          motorBlock: new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.2, roughness: 0.55 }),
+          servoBlock: new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.25, roughness: 0.42 }),
+          bracket: new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.15, roughness: 0.5 }),
+          tire: new THREE.MeshStandardMaterial({ color: 0x181c22, metalness: 0.05, roughness: 0.85 }),
+          rim: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.35, roughness: 0.38 }),
+          steel: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.28 }),
+          obstacle: new THREE.MeshStandardMaterial({ color: 0xf97316, transparent: true, opacity: 0.24, roughness: 0.35, depthWrite: false }),
+          cadEdge: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.55 }),
+          obsEdge: new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.92 })
+        };
+
+        function addCadMesh(geo, mat, parent, thresh = 28) {
+          const m = new THREE.Mesh(geo, mat);
+          m.castShadow = true;
+          m.receiveShadow = true;
+          if (thresh > 0) {
+            const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, thresh), MATS.cadEdge);
+            line.visible = showEdges;
+            m.add(line);
+            allEdges.push(line);
+          }
+          if (parent) parent.add(m);
+          return m;
+        }
+
+        function addTube(p1, p2, r, mat, parent) {
+          const dir = new THREE.Vector3().subVectors(p2, p1);
+          const len = dir.length();
+          const m = addCadMesh(new THREE.CylinderGeometry(r, r, len, 20), mat, parent, 35);
+          m.position.copy(p1).addScaledVector(dir, 0.5);
+          m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+          return m;
+        }
+
+        function buildRover(d) {
+          const root = new THREE.Group();
+          const solid = new THREE.Group();
+          const obsGrp = new THREE.Group();
+          root.add(solid);
+          root.add(obsGrp);
+
+          const halfT = d.track / 2;
+          const ch = d.chassis;
+          const chCX = (ch.xMin + ch.xMax) / 2;
+          const chCY = (ch.zMin + ch.zMax) / 2;
+
+          // Châssis central
+          const body = addCadMesh(new THREE.BoxGeometry(ch.length, ch.height - 8, ch.width), MATS.chassis, solid);
+          body.position.set(chCX, chCY - 4, 0);
+          const lid = addCadMesh(new THREE.BoxGeometry(ch.length - 8, 8, ch.width - 8), MATS.chassisLid, solid);
+          lid.position.set(chCX, ch.zMax - 4, 0);
+
+          const pMainY = d.points.P_main.z;
+          [-1, 1].forEach((side) => {
+            const boss = addCadMesh(new THREE.CylinderGeometry(20, 22, 10, 24), MATS.bracket, solid);
+            boss.rotation.x = Math.PI / 2;
+            boss.position.set(0, pMainY, side * (ch.width / 2 + 5));
+
+            const sLen = halfT - ch.width / 2;
+            const shaft = addCadMesh(new THREE.CylinderGeometry(7, 7, sLen, 18), MATS.steel, solid);
+            shaft.rotation.x = Math.PI / 2;
+            shaft.position.set(0, pMainY, side * (ch.width / 2 + sLen / 2));
+          });
+
+          // Barre différentielle sur le toit
+          const postH = ch.diffZ - ch.zMax;
+          const post = addCadMesh(new THREE.CylinderGeometry(12, 14, postH, 20), MATS.servoBlock, solid);
+          post.position.set(0, ch.zMax + postH / 2, 0);
+          const bar = addCadMesh(new THREE.BoxGeometry(18, 12, ch.width), MATS.chassis, solid);
+          bar.position.set(0, ch.diffZ, 0);
+
+          const tLink = 65 / (d.points.P_bogie.x - d.points.P_main.x);
+          const linkY = d.points.P_main.z + tLink * (d.points.P_bogie.z - d.points.P_main.z);
+          [-1, 1].forEach((side) => {
+            const pTop = new THREE.Vector3(0, ch.diffZ, side * (ch.width / 2 - 10));
+            const pBot = new THREE.Vector3(65, linkY + 12, side * halfT);
+            addTube(pTop, pBot, 3.5, MATS.steel, solid);
+          });
+
+          // Roues + Crampons alignés sur l'axe Z (rotation uniquement autour de Z)
+          const tireGeo = new THREE.CylinderGeometry(59.5, 59.5, 60, 48);
+          const rimGeo = new THREE.CylinderGeometry(36, 36, 62, 32);
+          const hubGeo = new THREE.CylinderGeometry(14, 14, 66, 20);
+          const lugGeo = new THREE.BoxGeometry(3.5, 6.5, 54);
+
+          [-1, 1].forEach((side) => {
+            const zP = side * halfT;
+            const ptS1 = new THREE.Vector3(d.points.S1.x, d.points.S1.z, zP);
+            const ptM2 = new THREE.Vector3(d.points.M2.x, d.points.M2.z, zP);
+            const ptS3 = new THREE.Vector3(d.points.S3.x, d.points.S3.z, zP);
+            const ptBog = new THREE.Vector3(d.points.P_bogie.x, d.points.P_bogie.z, zP);
+            const ptMain = new THREE.Vector3(d.points.P_main.x, d.points.P_main.z, zP);
+
+            if (d.angles.isStraightRocker) {
+              addTube(ptS3, ptBog, 8, MATS.carbon, solid);
+            } else {
+              addTube(ptS3, ptMain, 8, MATS.carbon, solid);
+              addTube(ptMain, ptBog, 8, MATS.carbon, solid);
+            }
+            addTube(ptBog, ptS1, 8, MATS.carbon, solid);
+            addTube(ptBog, ptM2, 8, MATS.carbon, solid);
+
+            // Chapes / brides
+            const cMain = addCadMesh(new THREE.CylinderGeometry(16, 16, 26, 20), MATS.bracket, solid);
+            cMain.rotation.x = Math.PI / 2; cMain.position.copy(ptMain);
+            const cBog = addCadMesh(new THREE.CylinderGeometry(14, 14, 24, 20), MATS.bracket, solid);
+            cBog.rotation.x = Math.PI / 2; cBog.position.copy(ptBog);
+
+            [ptS1, ptS3, ptM2].forEach((pt) => {
+              const cl = addCadMesh(new THREE.BoxGeometry(24, 22, 24), MATS.bracket, solid);
+              cl.position.copy(pt);
+            });
+
+            [
+              { x: d.points.W1.x, servo: true },
+              { x: d.points.W2.x, servo: false },
+              { x: d.points.W3.x, servo: true }
+            ].forEach(({ x, servo }) => {
+              const wGrp = new THREE.Group();
+              wGrp.position.set(x, 60, zP);
+              solid.add(wGrp);
+
+              const tire = addCadMesh(tireGeo, MATS.tire, wGrp, 32); tire.rotation.x = Math.PI / 2;
+              const rim = addCadMesh(rimGeo, MATS.rim, wGrp, 30); rim.rotation.x = Math.PI / 2;
+              const hub = addCadMesh(hubGeo, MATS.steel, wGrp, 30); hub.rotation.x = Math.PI / 2;
+
+              // 20 crampons strictement parallèles à l'axe Z (AUCUNE torsion)
+              const lGrp = new THREE.Group();
+              lGrp.visible = showLugs;
+              wGrp.add(lGrp);
+              allLugs.push(lGrp);
+              for (let i = 0; i < 20; i++) {
+                const th = (i / 20) * Math.PI * 2;
+                const lug = addCadMesh(lugGeo, MATS.tire, lGrp, 0);
+                lug.position.set(Math.cos(th) * 59.5, Math.sin(th) * 59.5, 0);
+                lug.rotation.set(0, 0, th);
+              }
+
+              // Bras moteur (92 mm : Y = 60..152)
+              const zIn = zP - side * 46;
+              const upright = addCadMesh(new THREE.BoxGeometry(34, 80, 26), MATS.motorBlock, solid);
+              upright.position.set(x, 100, zIn);
+              const stub = addCadMesh(new THREE.CylinderGeometry(9, 9, 46, 16), MATS.steel, solid);
+              stub.rotation.x = Math.PI / 2; stub.position.set(x, 60, zP - side * 23);
+              const yoke = addCadMesh(new THREE.BoxGeometry(34, 16, 64), MATS.motorBlock, solid);
+              yoke.position.set(x, 144, zP - side * 24);
+
+              // Servo direction (79 mm : Y = 152..231) sur W1 & W3 uniquement
+              if (servo) {
+                const col = addCadMesh(new THREE.CylinderGeometry(18, 18, 10, 20), MATS.steel, solid);
+                col.position.set(x, 157, zP);
+                const sv = addCadMesh(new THREE.BoxGeometry(44, 69, 36), MATS.servoBlock, solid);
+                sv.position.set(x, 196.5, zP);
+              }
+            });
+          });
+
+          // Gabarit d'obstacle
+          const obsX = d.points.W1.x + 140;
+          const obsW = d.overallWidth + 60;
+          const obsGeo = new THREE.BoxGeometry(120, d.obstacleH, obsW);
+          const obsMesh = new THREE.Mesh(obsGeo, MATS.obstacle);
+          obsMesh.position.set(obsX, d.obstacleH / 2, 0);
+          obsMesh.userData.excludeSTL = true;
+          obsMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(obsGeo, 20), MATS.obsEdge));
+          obsGrp.add(obsMesh);
+          obsGrp.visible = showObstacle;
+
+          return { root, solid, obsGrp };
+        }
+
+        assemblyA = buildRover(DESIGNS.A);
+        assemblyB = buildRover(DESIGNS.B);
+        scene.add(assemblyA.root);
+        scene.add(assemblyB.root);
+
+        // ResizeObserver fiable pour le changement d'onglet
+        const ro = new ResizeObserver(() => resize());
+        ro.observe(viewport);
+
+        renderer.domElement.addEventListener('dblclick', () => applyPreset(currentPreset));
+        setMode('A');
+        resize();
+      }
+
+      function resize() {
+        if (!initialized) return;
+        const w = viewport.clientWidth;
+        const h = viewport.clientHeight;
+        if (w === 0 || h === 0) return;
+        const asp = w / h;
+        perspCam.aspect = asp;
+        perspCam.updateProjectionMatrix();
+        orthoCam.left = (-orthoFrustum * asp) / 2;
+        orthoCam.right = (orthoFrustum * asp) / 2;
+        orthoCam.top = orthoFrustum / 2;
+        orthoCam.bottom = -orthoFrustum / 2;
+        orthoCam.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        if (mode === 'A') {
+          assemblyA.root.visible = true; assemblyA.root.position.set(0, 0, 0);
+          assemblyB.root.visible = false;
+        } else if (mode === 'B') {
+          assemblyA.root.visible = false;
+          assemblyB.root.visible = true; assemblyB.root.position.set(0, 0, 0);
+        } else {
+          assemblyA.root.visible = true; assemblyA.root.position.set(0, 0, -420);
+          assemblyB.root.visible = true; assemblyB.root.position.set(0, 0, 420);
+        }
+
+        const on = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] transition';
+        const off = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#1B4B66]/50 transition';
+        document.getElementById('t3-mode-A').className = mode === 'A' ? on : off;
+        document.getElementById('t3-mode-B').className = mode === 'B' ? on : off;
+        document.getElementById('t3-mode-both').className = mode === 'both' ? on : off;
+
+        const strip = document.getElementById('t3-specs');
+        if (mode === 'both') {
+          strip.innerHTML = `<div class="col-span-2 sm:col-span-5 flex flex-wrap justify-between gap-2 px-1 text-slate-200 font-mono-tech">
+            <span><strong class="text-[#00D68F]">Design A :</strong> Emp. 600 · Voie 500 · Obst. 180 mm</span>
+            <span><strong class="text-sky-400">Design B :</strong> Emp. 480 · Voie 400 · Obst. 90 mm</span>
+          </div>`;
+        } else {
+          const d = DESIGNS[mode];
+          strip.innerHTML = [
+            { k: 'Empattement', v: `${d.wheelbaseTotal} mm` },
+            { k: 'Voie', v: `${d.track} mm` },
+            { k: 'Garde sol', v: `${d.groundClearance} mm` },
+            { k: 'Obstacle', v: `${d.obstacleH} mm`, o: true },
+            { k: 'Hors-tout', v: `${d.overallLength}×${d.overallWidth}` }
+          ].map((it) => `
+            <div class="px-1.5 py-0.5 rounded bg-[#07172F]/80">
+              <span class="block text-[9.5px] text-slate-400">${it.k}</span>
+              <span class="font-bold font-mono-tech ${it.o ? 'text-orange-400' : 'text-[#00D68F]'}">${it.v}</span>
+            </div>
+          `).join('');
+        }
+        applyPreset(currentPreset);
+      }
+
+      function applyPreset(p) {
+        currentPreset = p;
+        const target = new THREE.Vector3(0, 150, 0);
+        const dist = currentMode === 'both' ? 1950 : (currentMode === 'B' ? 1180 : 1360);
+        const pos = new THREE.Vector3();
+        if (p === 'isoFront') pos.set(dist * 0.72, dist * 0.48, dist * 0.76);
+        if (p === 'isoRear') pos.set(-dist * 0.72, dist * 0.48, dist * 0.76);
+        if (p === 'side') pos.set(0, 160, dist * 1.05);
+        if (p === 'top') pos.set(0, dist * 1.15, 0.01);
+        if (p === 'front') pos.set(dist * 1.05, 175, 0);
+
+        perspCam.position.copy(pos);
+        orthoCam.position.copy(pos);
+        controls.target.copy(target);
+        orthoCam.zoom = currentMode === 'both' ? 0.52 : (currentMode === 'B' ? 0.92 : 0.78);
+        orthoCam.updateProjectionMatrix();
+        controls.update();
+      }
+
+      function loop() {
+        if (!isActive) return;
+        rafId = requestAnimationFrame(loop);
+        controls.update();
+        renderer.render(scene, activeCam);
+      }
+
+      function activate() {
+        init();
+        isActive = true;
+        resize();
+        loop();
+      }
+
+      function deactivate() {
+        isActive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+
+      // Événements UI Onglet 3
+      document.getElementById('t3-mode-A').addEventListener('click', () => setMode('A'));
+      document.getElementById('t3-mode-B').addEventListener('click', () => setMode('B'));
+      document.getElementById('t3-mode-both').addEventListener('click', () => setMode('both'));
+      document.querySelectorAll('.t3-cam-btn').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.t3cam)));
+
+      document.getElementById('t3-proj').addEventListener('click', (e) => {
+        isOrtho = !isOrtho;
+        const old = activeCam;
+        activeCam = isOrtho ? orthoCam : perspCam;
+        activeCam.position.copy(old.position);
+        activeCam.quaternion.copy(old.quaternion);
+        controls.object = activeCam;
+        controls.update();
+        e.target.textContent = isOrtho ? 'Ortho' : 'Persp 32°';
+      });
+
+      document.getElementById('t3-lugs').addEventListener('change', (e) => {
+        showLugs = e.target.checked;
+        allLugs.forEach((g) => { g.visible = showLugs; });
+      });
+      document.getElementById('t3-obstacle').addEventListener('change', (e) => {
+        showObstacle = e.target.checked;
+        if (assemblyA) assemblyA.obsGrp.visible = showObstacle;
+        if (assemblyB) assemblyB.obsGrp.visible = showObstacle;
+      });
+      document.getElementById('t3-grid').addEventListener('change', (e) => {
+        if (gridHelper) gridHelper.visible = e.target.checked;
+        if (shadowPlane) shadowPlane.visible = e.target.checked;
+      });
+      document.getElementById('t3-edges').addEventListener('change', (e) => {
+        showEdges = e.target.checked;
+        allEdges.forEach((l) => { l.visible = showEdges; });
+      });
+      document.getElementById('t3-transparent').addEventListener('change', (e) => {
+        transparentPNG = e.target.checked;
+        viewport.className = `viewport-3d absolute inset-0 w-full h-full ${transparentPNG ? 'bg-checker-dark' : 'bg-studio-viper'}`;
+      });
+
+      document.getElementById('t3-export-png').addEventListener('click', () => {
+        if (!initialized) return;
+        const w = viewport.clientWidth, h = viewport.clientHeight;
+        const prevR = renderer.getPixelRatio();
+        renderer.setPixelRatio(2);
+        renderer.setSize(w, h, false);
+        if (transparentPNG) {
+          renderer.setClearColor(0x000000, 0);
+        } else {
+          renderer.setClearColor(0x07172f, 1);
+        }
+        renderer.render(scene, activeCam);
+        const url = renderer.domElement.toDataURL('image/png');
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(prevR);
+        renderer.setSize(w, h, false);
+        renderer.render(scene, activeCam);
+
+        const fname = `viper_3D_${currentMode}${transparentPNG ? '_transparent' : ''}_2x.png`;
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast(`Capture PNG HD exportée : ${fname}`);
+      });
+
+      document.getElementById('t3-export-stl').addEventListener('click', () => {
+        if (!initialized) return;
+        const expGrp = new THREE.Group();
+        if (currentMode === 'A' || currentMode === 'both') expGrp.add(assemblyA.solid.clone());
+        if (currentMode === 'B' || currentMode === 'both') expGrp.add(assemblyB.solid.clone());
+        exportGroupToBinarySTL(expGrp, `viper_rocker_bogie_${currentMode}`);
+      });
+
+      return { activate, deactivate };
+    })();
+
+    /**
+     * =========================================================================
+     * ONGLET 4 : CHÂSSIS INTERNE 3D (ARCHITECTURE VIPER CDR 2026)
+     * 360 × 260 × 150 mm | 4S Battery | 6× DRV8871 | RPi 5 | 2× ESP32-S3 | E-Stop
+     * =========================================================================
+     */
+    const Tab4 = (() => {
+      let initialized = false;
+      let isActive = false;
+      let rafId = null;
+
+      let scene, renderer, perspCam, orthoCam, activeCam, controls;
+      const viewport = document.getElementById('t4-viewport');
+      const labelCanvas = document.getElementById('t4-labels-canvas');
+      const labelCtx = labelCanvas.getContext('2d');
+
+      const orthoFrustum = 460;
+      let isOrtho = false;
+      let currentPreset = 'isoFront';
+      let renderMode = 'real'; // 'real' | 'cat'
+      let showEdges = true, showLabels = true, transparentPNG = false;
+      let extractOffset = 0;
+
+      const allEdges = [];
+      const themedMeshes = [];
+      let groups = {};
+      let wallMat, wallEdgeMat;
+
+      const catVis = { safety: true, power: true, box: true, logic: true, mech: true, orient: true };
+
+      const CALLOUTS = [
+        { id: 'safety', label: 'E-Stop (Mushroom)', pos: () => new THREE.Vector3(-158, 174, 86), dx: -45, dy: -46, col: '#EF4444' },
+        { id: 'power', label: '4S Battery (12–16.8V)', pos: () => new THREE.Vector3(-164, 46, -24), dx: -55, dy: -45, col: '#F59E0B' },
+        { id: 'power', label: '6× DRV8871 Drivers', pos: () => new THREE.Vector3(10, 22, 74), dx: 48, dy: 52, col: '#F59E0B' },
+        { id: 'box', label: 'Boîte Amovible (4 Silentblocs)', pos: () => new THREE.Vector3(-102, 84 + extractOffset, 94), dx: -48, dy: -56, col: '#10B981' },
+        { id: 'logic', label: 'Raspberry Pi 5 + 2× ESP32-S3', pos: () => new THREE.Vector3(56, 72 + extractOffset, -32), dx: 52, dy: -62, col: '#06B6D4' },
+        { id: 'logic', label: 'PDB + 3× Buck (5V / 2×6V)', pos: () => new THREE.Vector3(-52, 68 + extractOffset, 38), dx: -8, dy: -58, col: '#06B6D4' },
+        { id: 'mech', label: 'Embase Bras 6 Axes', pos: () => new THREE.Vector3(188, 46, 0), dx: 62, dy: 38, col: '#94A3B8' },
+        { id: 'mech', label: 'Pivot Rocker (Z=260)', pos: () => new THREE.Vector3(0, 110, 152), dx: 54, dy: 24, col: '#94A3B8' },
+        { id: 'orient', label: 'AVANT (+X)', pos: () => new THREE.Vector3(218, 6, 0), dx: 18, dy: 24, col: '#00D68F', simple: true },
+        { id: 'orient', label: 'ARRIÈRE (-X)', pos: () => new THREE.Vector3(-232, 6, 0), dx: -18, dy: 24, col: '#00D68F', simple: true }
+      ];
+
+      function init() {
+        if (initialized) return;
+        initialized = true;
+
+        scene = new THREE.Scene();
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        viewport.appendChild(renderer.domElement);
+
+        const w = viewport.clientWidth || window.innerWidth;
+        const h = viewport.clientHeight || window.innerHeight;
+        const asp = w / h;
+
+        perspCam = new THREE.PerspectiveCamera(32, asp, 5, 6000);
+        orthoCam = new THREE.OrthographicCamera((-orthoFrustum * asp) / 2, (orthoFrustum * asp) / 2, orthoFrustum / 2, -orthoFrustum / 2, -3000, 6000);
+        activeCam = perspCam;
+
+        controls = new THREE.OrbitControls(activeCam, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.minDistance = 180;
+        controls.maxDistance = 2000;
+        controls.maxPolarAngle = Math.PI / 2 + 0.15;
+
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.0);
+        hemi.position.set(0, 800, 0);
+        scene.add(hemi);
+
+        const key = new THREE.DirectionalLight(0xffffff, 1.2);
+        key.position.set(420, 680, 480);
+        key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048);
+        key.shadow.camera.left = -420; key.shadow.camera.right = 420;
+        key.shadow.camera.top = 420; key.shadow.camera.bottom = -420;
+        key.shadow.bias = -0.0005;
+        scene.add(key);
+
+        const fill = new THREE.DirectionalLight(0x94a3b8, 0.55);
+        fill.position.set(-480, 380, -360);
+        scene.add(fill);
+
+        const shadowPl = new THREE.Mesh(new THREE.PlaneGeometry(2200, 2200), new THREE.ShadowMaterial({ opacity: 0.22 }));
+        shadowPl.rotation.x = -Math.PI / 2;
+        shadowPl.position.y = -0.5;
+        shadowPl.receiveShadow = true;
+        scene.add(shadowPl);
+
+        wallMat = new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8, metalness: 0.1, roughness: 0.2,
+          transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide
+        });
+        wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x00d68f, transparent: true, opacity: 0.55 });
+
+        const REAL = {
+          basePlate: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.35, roughness: 0.45 }),
+          alu: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.65, roughness: 0.3 }),
+          aluDark: new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.4 }),
+          steel: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 }),
+          rubber: new THREE.MeshStandardMaterial({ color: 0x181c22, metalness: 0.05, roughness: 0.9 }),
+          darkPlastic: new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: 0.1, roughness: 0.65 }),
+          lipoWrap: new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.15, roughness: 0.5 }),
+          yellow: new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.1, roughness: 0.4 }),
+          red: new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.15, roughness: 0.35 }),
+          pcbGreen: new THREE.MeshStandardMaterial({ color: 0x15803d, metalness: 0.15, roughness: 0.45 }),
+          pcbBlue: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.15, roughness: 0.45 }),
+          pcbNavy: new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.2, roughness: 0.45 }),
+          pcbRed: new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.15, roughness: 0.45 }),
+          gold: new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.25 }),
+          copper: new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.3 }),
+          tray: new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.2, roughness: 0.5 }),
+          lens: new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.9, roughness: 0.1 }),
+          cadEdge: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 })
+        };
+
+        const CAT = {
+          safety: new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.1, roughness: 0.4 }),
+          power: new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.15, roughness: 0.42 }),
+          box: new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.12, roughness: 0.48 }),
+          logic: new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.15, roughness: 0.42 }),
+          mech: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.25, roughness: 0.4 })
+        };
+
+        function addM(geo, mat, parent, catKey = null, thresh = 28) {
+          const m = new THREE.Mesh(geo, mat);
+          m.castShadow = true;
+          m.receiveShadow = true;
+          if (catKey) {
+            m.userData.realMat = mat;
+            m.userData.catMat = CAT[catKey];
+            themedMeshes.push(m);
+          }
+          if (thresh > 0) {
+            const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, thresh), REAL.cadEdge);
+            line.visible = showEdges;
+            m.add(line);
+            allEdges.push(line);
+          }
+          if (parent) parent.add(m);
+          return m;
+        }
+
+        groups = {
+          base: new THREE.Group(),
+          walls: new THREE.Group(),
+          safety: new THREE.Group(),
+          power: new THREE.Group(),
+          boxStatic: new THREE.Group(),
+          boxMovable: new THREE.Group(),
+          boxShell: new THREE.Group(),
+          logic: new THREE.Group(),
+          mech: new THREE.Group()
+        };
+        Object.values(groups).forEach((g) => { if (g !== groups.boxShell && g !== groups.logic) scene.add(g); });
+        groups.boxMovable.add(groups.boxShell);
+        groups.boxMovable.add(groups.logic);
+
+        // 1. Plateau inférieur & Parois (360 × 260 × 150 mm, X=-200..+160)
+        const floor = addM(new THREE.BoxGeometry(360, 4, 260), REAL.basePlate, groups.base, null, 25);
+        floor.position.set(-20, 2, 0);
+
+        [
+          { s: [360, 146, 3], p: [-20, 77, -128.5] },
+          { s: [360, 146, 3], p: [-20, 77, 128.5] },
+          { s: [3, 146, 254], p: [-198.5, 77, 0] },
+          { s: [3, 146, 254], p: [158.5, 77, 0] },
+          { s: [360, 3, 260], p: [-20, 148.5, 0] }
+        ].forEach((ws) => {
+          const wm = new THREE.Mesh(new THREE.BoxGeometry(...ws.s), wallMat);
+          wm.position.set(...ws.p);
+          groups.walls.add(wm);
+        });
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(360, 150, 260), 20), wallEdgeMat);
+        wire.position.set(-20, 75, 0);
+        groups.walls.add(wire);
+
+        // 2. POWER LAYER (Fond) : Batterie 4S LiPo (Arrière) + 6× DRV8871 + Bus/Switch/Fuse
+        // Batterie 4S (48 × 44 × 140 mm) à l'arrière X=-164
+        const cradle = addM(new THREE.BoxGeometry(54, 3, 146), REAL.darkPlastic, groups.power, 'power');
+        cradle.position.set(-164, 5.5, -16);
+        const lipo4s = addM(new THREE.BoxGeometry(48, 44, 140), REAL.lipoWrap, groups.power, 'power');
+        lipo4s.position.set(-164, 29, -16);
+        const lipoLbl = addM(new THREE.BoxGeometry(30, 1, 78), REAL.yellow, groups.power, 'power', 0);
+        lipoLbl.position.set(-164, 51.5, -16);
+        [-52, 20].forEach((zs) => {
+          const st = addM(new THREE.BoxGeometry(51, 47, 12), REAL.rubber, groups.power, 'power', 35);
+          st.position.set(-164, 29.5, zs);
+        });
+        // Switch + Fuse block (X=-164, Z=+84)
+        const swBox = addM(new THREE.BoxGeometry(36, 20, 28), REAL.darkPlastic, groups.power, 'power');
+        swBox.position.set(-164, 14, 84);
+        const xt60 = addM(new THREE.BoxGeometry(16, 8, 16), REAL.yellow, groups.power, 'power');
+        xt60.position.set(-148, 16, 62);
+
+        // 6× DRV8871 Motor Drivers sur le plancher (2 rangées de 3 : X=-30 et X=+46, Z=-68, 0, +68)
+        [-30, 46].forEach((xRow) => {
+          [-68, 0, 68].forEach((zCol) => {
+            const drv = new THREE.Group();
+            drv.position.set(xRow, 4, zCol);
+            groups.power.add(drv);
+
+            const pcb = addM(new THREE.BoxGeometry(32, 2.5, 28), REAL.pcbBlue, drv, 'power');
+            pcb.position.set(0, 3.25, 0);
+            const chip = addM(new THREE.BoxGeometry(12, 4, 12), REAL.darkPlastic, drv, 'power');
+            chip.position.set(-2, 6.5, 0);
+            const cap = addM(new THREE.CylinderGeometry(4, 4, 9, 12), REAL.alu, drv, 'power', 0);
+            cap.position.set(-10, 8.5, -7);
+            const term = addM(new THREE.BoxGeometry(8, 9, 22), REAL.pcbGreen, drv, 'power');
+            term.position.set(11, 8.5, 0);
+          });
+        });
+
+        // 3. SAFETY : Bouton E-Stop champignon rouge sur le toit arrière-droit (X=-158, Y=150+, Z=+86)
+        const estopBase = addM(new THREE.BoxGeometry(42, 10, 42), REAL.yellow, groups.safety, 'safety');
+        estopBase.position.set(-158, 155, 86);
+        const estopStem = addM(new THREE.CylinderGeometry(9, 9, 10, 18), REAL.darkPlastic, groups.safety, 'safety');
+        estopStem.position.set(-158, 164, 86);
+        const estopCap = addM(new THREE.CylinderGeometry(20, 17, 12, 24), REAL.red, groups.safety, 'safety');
+        estopCap.position.set(-158, 174, 86);
+
+        // 4. BOÎTE AMOVIBLE & AMORTIE SUR 4 SILENTBLOCS (Y = 50..126)
+        [[-94, -84], [-94, 84], [104, -84], [104, 84]].forEach(([mx, mz]) => {
+          const post = addM(new THREE.CylinderGeometry(7, 9, 28, 16), REAL.aluDark, groups.boxStatic, 'box');
+          post.position.set(mx, 18, mz);
+          const sb = addM(new THREE.CylinderGeometry(8, 8, 18, 20), REAL.rubber, groups.boxStatic, 'box');
+          sb.position.set(mx, 41, mz);
+        });
+
+        // Bac modulaire + parois basses + poignées + connecteur rapide arrière
+        const trayFloor = addM(new THREE.BoxGeometry(220, 4, 192), REAL.tray, groups.boxShell, 'box');
+        trayFloor.position.set(5, 52, 0);
+        addM(new THREE.BoxGeometry(220, 26, 3), REAL.tray, groups.boxShell, 'box').position.set(5, 67, -94.5);
+        addM(new THREE.BoxGeometry(220, 26, 3), REAL.tray, groups.boxShell, 'box').position.set(5, 67, 94.5);
+        addM(new THREE.BoxGeometry(3, 26, 186), REAL.tray, groups.boxShell, 'box').position.set(113.5, 67, 0);
+        addM(new THREE.BoxGeometry(3, 26, 186), REAL.tray, groups.boxShell, 'box').position.set(-103.5, 67, 0);
+
+        [-1, 1].forEach((side) => {
+          const zH = side * 94.5;
+          [-26, 26].forEach((dx) => {
+            addM(new THREE.CylinderGeometry(3.2, 3.2, 34, 12), REAL.steel, groups.boxShell, 'box').position.set(5 + dx, 97, zH);
+          });
+          const bar = addM(new THREE.CylinderGeometry(3.5, 3.5, 58, 12), REAL.steel, groups.boxShell, 'box');
+          bar.rotation.z = Math.PI / 2;
+          bar.position.set(5, 114, zH);
+        });
+
+        // Connecteur déconnexion rapide
+        addM(new THREE.BoxGeometry(10, 20, 84), REAL.darkPlastic, groups.boxShell, 'box').position.set(-108, 66, 0);
+        addM(new THREE.BoxGeometry(10, 10, 18), REAL.yellow, groups.boxShell, 'box').position.set(-113, 66, -24);
+
+        // 5. LOGIQUE & DISTRIBUTION DANS LA BOÎTE AMOVIBLE (Y = 54)
+        // Raspberry Pi 5 (85 × 56 mm) — Avant-gauche (X=+54, Z=-46)
+        const rpi5 = new THREE.Group();
+        rpi5.position.set(54, 54, -46);
+        groups.logic.add(rpi5);
+        addM(new THREE.BoxGeometry(85, 2, 56), REAL.pcbGreen, rpi5, 'logic').position.set(0, 3, 0);
+        // Active cooler Pi 5
+        addM(new THREE.BoxGeometry(36, 9, 32), REAL.alu, rpi5, 'logic').position.set(-4, 8.5, 0);
+        addM(new THREE.CylinderGeometry(11, 11, 3, 18), REAL.darkPlastic, rpi5, 'logic').position.set(-4, 14, 0);
+        [-16, 0, 17].forEach((zp, idx) => {
+          const pH = idx === 2 ? 14 : 15;
+          addM(new THREE.BoxGeometry(17, pH, idx === 2 ? 16 : 13), REAL.alu, rpi5, 'logic').position.set(35, 4 + pH / 2, zp);
+        });
+        addM(new THREE.BoxGeometry(49, 6, 3), REAL.gold, rpi5, 'logic', 0).position.set(-4, 7, -24);
+
+        // 2× ESP32-S3 (55 × 28 mm) — Avant-droit (X=+60, Z=+22 et Z=+66)
+        [22, 66].forEach((zEsp) => {
+          const esp = new THREE.Group();
+          esp.position.set(60, 54, zEsp);
+          groups.logic.add(esp);
+          addM(new THREE.BoxGeometry(55, 2, 28), REAL.pcbNavy, esp, 'logic').position.set(0, 3, 0);
+          addM(new THREE.BoxGeometry(18, 3.5, 16), REAL.alu, esp, 'logic').position.set(-10, 5.75, 0);
+          addM(new THREE.BoxGeometry(7, 3.5, 9), REAL.steel, esp, 'logic', 0).position.set(24, 5.75, 0);
+          [-11, 11].forEach((zr) => addM(new THREE.BoxGeometry(46, 6, 2), REAL.gold, esp, 'logic', 0).position.set(0, 7, zr));
+        });
+
+        // PDB (68 × 48 mm) — Arrière-gauche (X=-52, Z=-46)
+        const pdb = new THREE.Group();
+        pdb.position.set(-52, 54, -46);
+        groups.logic.add(pdb);
+        addM(new THREE.BoxGeometry(68, 2.5, 48), REAL.pcbRed, pdb, 'logic').position.set(0, 3.25, 0);
+        [-12, 12].forEach((zr) => addM(new THREE.BoxGeometry(56, 2, 5), REAL.copper, pdb, 'logic', 0).position.set(0, 5.5, zr));
+        addM(new THREE.BoxGeometry(14, 8, 14), REAL.yellow, pdb, 'logic').position.set(-24, 8.5, 0);
+
+        // 3× Buck Converters (1× 5V, 2× 6V : 44 × 24 mm) — Arrière-droit (X=-50, Z=+12, +44, +76)
+        [12, 44, 76].forEach((zB) => {
+          const b = new THREE.Group();
+          b.position.set(-50, 54, zB);
+          groups.logic.add(b);
+          addM(new THREE.BoxGeometry(44, 2, 24), REAL.pcbBlue, b, 'logic').position.set(0, 3, 0);
+          addM(new THREE.BoxGeometry(12, 8, 12), REAL.darkPlastic, b, 'logic').position.set(0, 8, 0);
+          [-12, 12].forEach((xc) => addM(new THREE.CylinderGeometry(4, 4, 10, 12), REAL.alu, b, 'logic', 0).position.set(xc, 9, -5));
+        });
+
+        // 6. INTERFACES MÉCANIQUES : Embase Bras 6 Axes + Pivots Rocker + Caméra CSI
+        addM(new THREE.BoxGeometry(8, 52, 92), REAL.aluDark, groups.mech, 'mech').position.set(164, 37, 0);
+        addM(new THREE.BoxGeometry(42, 8, 86), REAL.alu, groups.mech, 'mech').position.set(186, 22, 0);
+        [-36, 36].forEach((zg) => addM(new THREE.BoxGeometry(36, 30, 5), REAL.aluDark, groups.mech, 'mech').position.set(182, 41, zg));
+        addM(new THREE.CylinderGeometry(41, 41, 10, 32), REAL.alu, groups.mech, 'mech').position.set(188, 31, 0);
+        addM(new THREE.CylinderGeometry(16, 18, 18, 24), REAL.steel, groups.mech, 'mech').position.set(188, 45, 0);
+
+        // Pivots Rocker (X=0, Y=110 -> Z=260 absolu)
+        [-1, 1].forEach((side) => {
+          const zf = side * 130;
+          const h1 = addM(new THREE.CylinderGeometry(20, 22, 10, 24), REAL.aluDark, groups.mech, 'mech');
+          h1.rotation.x = Math.PI / 2; h1.position.set(0, 110, zf + side * 5);
+          const st = addM(new THREE.CylinderGeometry(7, 7, 22, 18), REAL.alu, groups.mech, 'mech');
+          st.rotation.x = Math.PI / 2; st.position.set(0, 110, zf + side * 16);
+        });
+
+        // Caméra CSI Frontale
+        addM(new THREE.BoxGeometry(16, 22, 62), REAL.darkPlastic, groups.mech, 'mech').position.set(168, 122, 0);
+        [-16, 16].forEach((zl) => {
+          const rg = addM(new THREE.CylinderGeometry(7, 7, 6, 20), REAL.alu, groups.mech, 'mech');
+          rg.rotation.z = Math.PI / 2; rg.position.set(177, 122, zl);
+          const gl = addM(new THREE.CylinderGeometry(5, 5, 6.5, 16), REAL.lens, groups.mech, 'mech', 0);
+          gl.rotation.z = Math.PI / 2; gl.position.set(177.2, 122, zl);
+        });
+
+        const ro = new ResizeObserver(() => resize());
+        ro.observe(viewport);
+        renderer.domElement.addEventListener('dblclick', () => applyPreset(currentPreset));
+
+        applyPreset('isoFront');
+        resize();
+      }
+
+      function resize() {
+        if (!initialized) return;
+        const w = viewport.clientWidth;
+        const h = viewport.clientHeight;
+        if (w === 0 || h === 0) return;
+        const asp = w / h;
+        perspCam.aspect = asp;
+        perspCam.updateProjectionMatrix();
+        orthoCam.left = (-orthoFrustum * asp) / 2;
+        orthoCam.right = (orthoFrustum * asp) / 2;
+        orthoCam.top = orthoFrustum / 2;
+        orthoCam.bottom = -orthoFrustum / 2;
+        orthoCam.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      function drawCallouts(ctx, w, h, scale = 1) {
+        if (!showLabels) return;
+        ctx.save();
+        ctx.scale(scale, scale);
+        ctx.font = '600 11.5px Inter, sans-serif';
+        ctx.textBaseline = 'middle';
+
+        CALLOUTS.forEach((c) => {
+          if (!catVis[c.id]) return;
+          const v = c.pos().clone().project(activeCam);
+          if (v.z > 1) return;
+          const sx = (v.x * 0.5 + 0.5) * w;
+          const sy = (-v.y * 0.5 + 0.5) * h;
+          const lx = sx + c.dx, ly = sy + c.dy;
+
+          if (!c.simple) {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(lx, ly);
+            ctx.strokeStyle = c.col;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = c.col;
+            ctx.fill();
+          }
+
+          const tw = ctx.measureText(c.label).width;
+          const bw = tw + 16, bh = 22;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 6);
+          } else {
+            ctx.rect(lx - bw / 2, ly - bh / 2, bw, bh);
+          }
+          ctx.fillStyle = 'rgba(14, 34, 61, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = c.col;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#F8FAFC';
+          ctx.textAlign = 'center';
+          ctx.fillText(c.label, lx, ly + 0.5);
+        });
+        ctx.restore();
+      }
+
+      function renderLabels() {
+        const dpr = Math.min(window.devicePixelRatio, 2);
+        const w = viewport.clientWidth, h = viewport.clientHeight;
+        if (w === 0 || h === 0) return;
+        if (labelCanvas.width !== Math.floor(w * dpr) || labelCanvas.height !== Math.floor(h * dpr)) {
+          labelCanvas.width = Math.floor(w * dpr);
+          labelCanvas.height = Math.floor(h * dpr);
+        }
+        labelCtx.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+        drawCallouts(labelCtx, w, h, dpr);
+      }
+
+      function applyPreset(p) {
+        currentPreset = p;
+        const target = new THREE.Vector3(-10, 75 + extractOffset * 0.25, 0);
+        const dist = 690;
+        const pos = new THREE.Vector3();
+        if (p === 'isoFront') pos.set(dist * 0.72, dist * 0.56, dist * 0.74);
+        if (p === 'isoRear') pos.set(-dist * 0.74, dist * 0.56, dist * 0.72);
+        if (p === 'top') pos.set(-10, dist * 1.15, 0.01);
+        if (p === 'side') pos.set(-10, 95, dist * 1.05);
+        if (p === 'front') pos.set(dist * 1.05, 105, 0);
+
+        perspCam.position.copy(pos);
+        orthoCam.position.copy(pos);
+        controls.target.copy(target);
+        orthoCam.zoom = 0.85;
+        orthoCam.updateProjectionMatrix();
+        controls.update();
+      }
+
+      function setRenderMode(mode) {
+        renderMode = mode;
+        themedMeshes.forEach((m) => {
+          m.material = mode === 'cat' ? m.userData.catMat : m.userData.realMat;
+        });
+        const on = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-[#07172F] transition';
+        const off = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('t4-render-real').className = mode === 'real' ? on : off;
+        document.getElementById('t4-render-cat').className = mode === 'cat' ? on : off;
+      }
+
+      function loop() {
+        if (!isActive) return;
+        rafId = requestAnimationFrame(loop);
+        controls.update();
+        renderer.render(scene, activeCam);
+        renderLabels();
+      }
+
+      function activate() {
+        init();
+        isActive = true;
+        resize();
+        loop();
+      }
+
+      function deactivate() {
+        isActive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+
+      // Événements UI Onglet 4
+      document.getElementById('t4-render-real').addEventListener('click', () => setRenderMode('real'));
+      document.getElementById('t4-render-cat').addEventListener('click', () => setRenderMode('cat'));
+      document.querySelectorAll('.t4-cam-btn').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.t4cam)));
+
+      document.getElementById('t4-proj').addEventListener('click', (e) => {
+        isOrtho = !isOrtho;
+        const old = activeCam;
+        activeCam = isOrtho ? orthoCam : perspCam;
+        activeCam.position.copy(old.position);
+        activeCam.quaternion.copy(old.quaternion);
+        controls.object = activeCam;
+        controls.update();
+        e.target.textContent = isOrtho ? 'Ortho' : 'Persp 32°';
+      });
+
+      document.getElementById('t4-slider-extract').addEventListener('input', (e) => {
+        extractOffset = Number(e.target.value);
+        document.getElementById('t4-val-extract').textContent = `+${extractOffset} mm`;
+        if (groups.boxMovable) groups.boxMovable.position.y = extractOffset;
+      });
+
+      document.getElementById('t4-slider-opacity').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('t4-val-opacity').textContent = `${v}%`;
+        if (!groups.walls) return;
+        groups.walls.visible = v > 0;
+        wallMat.opacity = v / 100;
+        wallEdgeMat.opacity = Math.min(0.85, 0.2 + (v / 100) * 0.65);
+      });
+
+      document.querySelectorAll('.t4-cat-chk').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const c = e.target.dataset.t4cat;
+          const v = e.target.checked;
+          catVis[c] = v;
+          if (!initialized) return;
+          if (c === 'safety') groups.safety.visible = v;
+          if (c === 'power') groups.power.visible = v;
+          if (c === 'box') { groups.boxStatic.visible = v; groups.boxShell.visible = v; }
+          if (c === 'logic') groups.logic.visible = v;
+          if (c === 'mech') groups.mech.visible = v;
+        });
+      });
+
+      document.getElementById('t4-labels').addEventListener('change', (e) => { showLabels = e.target.checked; });
+      document.getElementById('t4-edges').addEventListener('change', (e) => {
+        showEdges = e.target.checked;
+        allEdges.forEach((l) => { l.visible = showEdges; });
+      });
+      document.getElementById('t4-transparent').addEventListener('change', (e) => {
+        transparentPNG = e.target.checked;
+        viewport.className = `viewport-3d absolute inset-0 w-full h-full ${transparentPNG ? 'bg-checker-dark' : 'bg-studio-viper'}`;
+      });
+
+      let panelOpen = true;
+      document.getElementById('t4-toggle-panel').addEventListener('click', () => {
+        panelOpen = !panelOpen;
+        document.getElementById('t4-panel').style.transform = panelOpen ? 'translateX(0)' : 'translateX(-320px)';
+      });
+
+      document.getElementById('t4-export-png').addEventListener('click', () => {
+        if (!initialized) return;
+        const w = viewport.clientWidth, h = viewport.clientHeight, sc = 2;
+        const prevR = renderer.getPixelRatio();
+        renderer.setPixelRatio(sc);
+        renderer.setSize(w, h, false);
+        renderer.setClearColor(transparentPNG ? 0x000000 : 0x07172f, transparentPNG ? 0 : 1);
+        renderer.render(scene, activeCam);
+
+        const out = document.createElement('canvas');
+        out.width = w * sc; out.height = h * sc;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(renderer.domElement, 0, 0, out.width, out.height);
+        drawCallouts(ctx, w, h, sc);
+
+        const url = out.toDataURL('image/png');
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(prevR);
+        renderer.setSize(w, h, false);
+        renderer.render(scene, activeCam);
+
+        const fname = `viper_chassis_interne_${renderMode}${transparentPNG ? '_transparent' : ''}_2x.png`;
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast(`Capture PNG HD exportée : ${fname}`);
+      });
+
+      return { activate, deactivate };
+    })();
+
+    /**
+     * =========================================================================
+     * GESTIONNAIRE D'ONGLETS GLOBAL (PAUSE/RESUME WEBGL PROPRE)
+     * =========================================================================
+     */
+    const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(targetId) {
+      Tab3.deactivate();
+      Tab4.deactivate();
+
+      tabPanels.forEach((p) => p.classList.toggle('active', p.id === targetId));
+      mainTabBtns.forEach((b) => {
+        const active = b.dataset.tab === targetId;
+        b.className = active
+          ? 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-[#10B981] text-[#07172F] shadow-sm'
+          : 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-[#1B4B66]/50';
+      });
+
+      if (targetId === 'tab3') Tab3.activate();
+      if (targetId === 'tab4') Tab4.activate();
+    }
+
+    mainTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+  </script>
+</body>
+</html>
